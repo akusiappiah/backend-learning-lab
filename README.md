@@ -1,170 +1,94 @@
-\# Backend Learning Lab
+# Backend Learning Lab
 
-
-
-\## Overview
-
-
+## Overview
 
 This repository documents my practical learning journey in backend development using Node.js, Express.js, and PostgreSQL.
 
-
-
 The goal is to understand backend development fundamentals through hands-on exercises and progressively build a database-driven REST API.
 
+## Technologies
 
+- Node.js
+- Express.js
+- PostgreSQL
+- JavaScript
+- npm
+- Postman
+- Git and GitHub
 
-\## Technologies
-
-
-
-\- Node.js
-
-\- Express.js
-
-\- PostgreSQL
-
-\- JavaScript
-
-\- npm
-
-\- Postman
-
-\- Git and GitHub
-
-
-
-\## Project Structure
-
-
+## Project Structure
 
 ```text
-
 backend-learning-lab/
-
 ├── .gitignore
-
 ├── README.md
-
 ├── notes/
-
 │   ├── daily-learning-log.md
-
 │   └── mistakes-and-lessons.md
-
 └── nodejs-express/
-
-&#x20;   ├── db.js
-
-&#x20;   ├── expressServer.js
-
-&#x20;   ├── package.json
-
-&#x20;   ├── package-lock.json
-
-&#x20;   └── ...
-
+    ├── db.js
+    ├── expressServer.js
+    ├── routes/
+    │   └── products.js
+    ├── package.json
+    ├── package-lock.json
+    └── ...
 ```
 
+## Learning Progress
 
+### JavaScript and Node.js Fundamentals
 
-\## Learning Progress
+- Variables, arrays, objects and functions
+- Array methods: `find()`, `filter()` and `findIndex()`
+- CommonJS modules: `require()` and `module.exports`
+- Promises, async/await and error handling
+- npm and package management
 
+### HTTP and Express.js
 
+- Creating an HTTP server
+- Express application setup
+- GET, POST, PUT and DELETE routes
+- Route parameters and JSON request bodies
+- HTTP status codes and response handling
+- Request-logging middleware and request-duration measurement
+- Modular route organisation using `express.Router()`
+- Centralized error handling using `next(error)`
 
-\### JavaScript and Node.js Fundamentals
+### PostgreSQL Integration
 
-\- Variables, arrays, objects and functions
+- Connecting Node.js to PostgreSQL using `pg`
+- Managing database configuration with environment variables
+- Retrieving database records
+- Implementing database-backed CRUD operations
+- Using parameterized SQL queries
+- Basic request validation and database error handling
+- Handling PostgreSQL errors through route-level and centralized error handling
 
-\- Array methods: `find()`, `filter()` and `findIndex()`
+## Running the API
 
-\- CommonJS modules: `require()` and `module.exports`
+1. Install dependencies:
 
-\- Promises, async/await and error handling
+   ```bash
+   npm install
+   ```
 
-\- npm and package management
+2. Create a `.env` file inside `nodejs-express` with your local PostgreSQL connection settings.
 
+3. Start the API:
 
+   ```bash
+   npm start
+   ```
 
-\### HTTP and Express.js
+The API uses the local `shop_practice` database during development.
 
-\- Creating an HTTP server
+**Important:** The `.env` file is excluded from Git and must not be committed.
 
-\- Express application setup
+## Learning Notes
 
-\- GET, POST, PUT and DELETE routes
-
-\- Route parameters and JSON request bodies
-
-\- HTTP status codes and response handling
-
-
-
-\### PostgreSQL Integration
-
-\- Connecting Node.js to PostgreSQL using `pg`
-
-\- Managing database configuration with environment variables
-
-\- Retrieving database records
-
-\- Implementing database-backed CRUD operations
-
-\- Using parameterized SQL queries
-
-\- Basic request validation and database error handling
-
-
-
-\## Running the API
-
-
-
-1\. Install dependencies:
-
-
-
-&#x20;  ```bash
-
-&#x20;  npm install
-
-&#x20;  ```
-
-
-
-2\. Create a `.env` file inside `nodejs-express` with your local PostgreSQL connection settings.
-
-
-
-3\. Start the API:
-
-
-
-&#x20;  ```bash
-
-&#x20;  npm start
-
-&#x20;  ```
-
-
-
-The API uses the local `shop\_practice` database during development.
-
-
-
-\*\*Important:\*\* The `.env` file is excluded from Git and must not be committed.
-
-
-
-\## Learning Notes
-
-
-
-\- `notes/daily-learning-log.md` records completed lessons.
-
-\- `notes/mistakes-and-lessons.md` records errors, corrections and lessons learned.
-
-
+- [Daily Learning Log](notes/daily-learning-log.md) records completed lessons.
+- [Mistakes and Lessons Learned](notes/mistakes-and-lessons.md) records errors, corrections and lessons learned.
 
 This is a practical learning repository. Exercises and implementations will evolve as new backend development concepts are covered.
-
