@@ -1,0 +1,199 @@
+const express = require("express");
+
+const router = express.Router();
+
+const pool = require("../db");
+
+// GET all products
+router.get("/", async (req, res, next) => {
+    try {
+        const result = await pool.query(
+            "SELECT * FROM products ORDER BY product_id"
+        );
+
+        res.json(result.rows);
+
+    } catch (error) {
+        next(error);
+    }
+});
+
+
+// GET product by ID
+router.get("/:id", async (req, res, next) => {
+    try {
+        const productId = Number(req.params.id);
+
+        if (!Number.isInteger(productId) || productId <= 0) {
+            return res.status(400).json({ message: "Invalid product ID" });
+        }
+
+        const result = await pool.query(
+            "SELECT * FROM products WHERE product_id = $1",
+            [productId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: "Product not found" });
+        }
+
+        res.json(result.rows[0]);
+
+    } catch (error) {
+        next(error);
+    }
+});
+
+// CREATE a product
+router.post("/", async (req, res, next) => {
+    try {
+        const { product_name, category_id, price, stock_quantity, is_active } = req.body;
+
+        if (
+            typeof product_name !== "string" ||
+            product_name.trim() === "" ||
+            category_id === undefined ||
+            price === undefined ||
+            stock_quantity === undefined
+        ) {
+            return res.status(400).json({
+                message: "Product name, category ID, price and stock quantity are required"
+            });
+        }
+
+        if (
+            !Number.isInteger(category_id) ||
+            !Number.isFinite(price) ||
+            price <= 0 ||
+            !Number.isInteger(stock_quantity) ||
+            stock_quantity < 0
+        ) {
+            return res.status(400).json({
+                message: "Invalid category ID, price or stock quantity"
+            });
+        }
+
+        const result = await pool.query(
+            `INSERT INTO products
+                (product_name, category_id, price, stock_quantity, is_active)
+             VALUES ($1, $2, $3, $4, $5)
+             RETURNING *`,
+            [
+                product_name.trim(),
+                category_id,
+                price,
+                stock_quantity,
+                is_active === undefined ? true : is_active
+            ]
+        );
+
+        res.status(201).json({
+            message: "Product created successfully",
+            product: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error(error.message);
+
+        if (error.code === "23503") {
+            return res.status(400).json({
+                message: "The selected category does not exist"
+            });
+        }
+
+        next(error);
+    }
+});
+
+
+// UPDATE a product
+router.put("/:id", async (req, res, next) => {
+    try {
+        const productId = Number(req.params.id);
+
+        const { product_name, category_id, price, stock_quantity, is_active } = req.body;
+
+        if (!Number.isInteger(productId) || productId <= 0) {
+            return res.status(400).json({ message: "Invalid product ID" });
+        }
+
+        if (
+            typeof product_name !== "string" ||
+            product_name.trim() === "" ||
+            !Number.isInteger(category_id) ||
+            !Number.isFinite(price) ||
+            price <= 0 ||
+            !Number.isInteger(stock_quantity) ||
+            stock_quantity < 0 ||
+            typeof is_active !== "boolean"
+        ) {
+            return res.status(400).json({ message: "Invalid product details" });
+        }
+
+        const result = await pool.query(
+            `UPDATE products
+             SET product_name = $1,
+                 category_id = $2,
+                 price = $3,
+                 stock_quantity = $4,
+                 is_active = $5
+             WHERE product_id = $6
+             RETURNING *`,
+            [product_name.trim(), category_id, price, stock_quantity, is_active, productId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: "Product not found" });
+        }
+
+        res.json({
+            message: "Product updated successfully",
+            product: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error(error.message);
+
+        if (error.code === "23503") {
+            return res.status(400).json({
+                message: "The selected category does not exist"
+            });
+        }
+
+        next(error);
+    }
+});
+
+
+// DELETE a product
+router.delete("/:id", async (req, res, next) => {
+    try {
+        const productId = Number(req.params.id);
+
+        if (!Number.isInteger(productId) || productId <= 0) {
+            return res.status(400).json({ message: "Invalid product ID" });
+        }
+
+        const result = await pool.query(
+            `DELETE FROM products
+             WHERE product_id = $1
+             RETURNING *`,
+            [productId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: "Product not found" });
+        }
+
+        res.json({
+            message: "Product deleted successfully",
+            product: result.rows[0]
+        });
+
+    } catch (error) {
+        next(error);
+    }
+});
+
+
+module.exports = router;
