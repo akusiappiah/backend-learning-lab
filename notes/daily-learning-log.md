@@ -57,6 +57,18 @@
 - Mounted the Categories Router in `expressServer.js` using `app.use("/categories", categoriesRouter)`.
 - Tested the category endpoints in Postman, including successful requests, a category that has no products, an unknown category and a non-numeric ID.
 
+### Day 8 – Dynamic Product Filtering and Query Parameters
+
+- Distinguished route parameters (`req.params`) from query parameters (`req.query`): route parameters identify a resource in the URL path, while query parameters provide optional filters.
+- Extended `GET /products` to accept optional `categoryId`, `minPrice` and `maxPrice` query parameters.
+- Used `Number()`, `Number.isInteger()` and `Number.isFinite()` to validate numeric filter inputs.
+- Built SQL conditions dynamically using a `conditions` array and stored parameter values separately in a `values` array.
+- Used placeholder positions generated from `values.length` so filters can be combined safely without inserting user-provided values directly into SQL.
+- Joined optional conditions with `AND` and preserved the original GET-all behaviour when no filters are supplied.
+- Added cross-field validation to reject a minimum price greater than the maximum price.
+- Tested all-products retrieval, individual filters, combined filters, invalid category input, invalid price input and an invalid price range in Postman. Valid requests returned 200 and invalid filters returned 400.
+- Confirmed that a combined category and price filter produces conditions such as `category_id = $1`, `price >= $2` and `price <= $3`, with the values passed separately as `[1, 200, 500]`.
+
 ### Current Milestone
 
-Completed the database-backed product CRUD routes, Day 6 Express middleware, router separation and centralized error handling, and Day 7 category routes and one-to-many relationship queries. Verified the implemented endpoints and validation behaviour using Postman and the server terminal.
+Completed the database-backed product CRUD routes, Day 6 Express middleware, router separation and centralized error handling, Day 7 category routes and one-to-many relationship queries, and Day 8 optional product filtering with parameterized dynamic SQL. Verified the implemented endpoints and validation behaviour using Postman and the server terminal.
