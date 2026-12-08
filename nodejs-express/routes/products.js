@@ -4,12 +4,80 @@ const router = express.Router();
 
 const pool = require("../db");
 
-// GET all products
+// GET all products with optional filters
 router.get("/", async (req, res, next) => {
     try {
-        const result = await pool.query(
-            "SELECT * FROM products ORDER BY product_id"
-        );
+        const { categoryId, minPrice, maxPrice } = req.query;
+
+        const conditions = [];
+        const values = [];
+
+        // Filter by category ID
+        if (categoryId !== undefined) {
+            const parsedCategoryId = Number(categoryId);
+
+            if (!Number.isInteger(parsedCategoryId) || parsedCategoryId <= 0) {
+                return res.status(400).json({
+                    message: "Invalid categoryId"
+                });
+            }
+
+            values.push(parsedCategoryId);
+            conditions.push(`category_id = $${values.length}`);
+        }
+
+        // Filter by minimum price
+        if (minPrice !== undefined) {
+            const parsedMinPrice = Number(minPrice);
+
+            if (!Number.isFinite(parsedMinPrice) || parsedMinPrice < 0) {
+                return res.status(400).json({
+                    message: "Invalid minPrice"
+                });
+            }
+
+            values.push(parsedMinPrice);
+            conditions.push(`price >= $${values.length}`);
+        }
+
+	
+ 	// Filter by max price
+	if (maxPrice !== undefined) {
+            const parsedMaxPrice = Number(maxPrice);
+
+            if (!Number.isFinite(parsedMaxPrice) || parsedMaxPrice < 0) {
+                return res.status(400).json({
+                    message: "Invalid maxPrice"
+                });
+            }
+
+            values.push(parsedMaxPrice);
+            conditions.push(`price <= $${values.length}`);
+        }
+
+	//Additional Business Rule
+	if (
+    	   minPrice !== undefined &&
+    	   maxPrice !== undefined &&
+           Number(minPrice) > Number(maxPrice)
+	) {
+
+         return res.status(400).json({
+           message: "minPrice cannot be greater than maxPrice"
+         });
+        }
+
+
+        // Build the SQL query
+        let query = "SELECT * FROM products";
+
+        if (conditions.length > 0) {
+            query += " WHERE " + conditions.join(" AND ");
+        }
+
+        query += " ORDER BY product_id";
+
+        const result = await pool.query(query, values);
 
         res.json(result.rows);
 
@@ -17,6 +85,7 @@ router.get("/", async (req, res, next) => {
         next(error);
     }
 });
+
 
 
 // GET product by ID
