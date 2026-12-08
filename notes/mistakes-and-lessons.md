@@ -27,6 +27,9 @@
 ### Request and Response Handling
 
 - `req.params` contains route parameters, which are received as strings.
+- `req.query` contains query-string parameters, which are also received as strings by Express.
+- Route parameters are useful for identifying a specific resource, such as `GET /products/31`.
+- Query parameters are useful for optional filtering, sorting and pagination, such as `GET /products?categoryId=1&minPrice=200`.
 - `express.json()` allows Express to read JSON request bodies.
 - `res.json()` sends JSON responses.
 - `return` prevents further route execution after sending an early response.
@@ -51,6 +54,20 @@
 - A separate Categories Router can be mounted at `/categories`, keeping category endpoints separate from product endpoints.
 - Route patterns represent different resources: `GET /categories/:id` retrieves one category, while `GET /categories/:id/products` retrieves products related to that category.
 - The additional `/products` segment in a nested route identifies the related resource being requested; it is not interchangeable with the category-detail route.
+- Dynamic filtering does not replace resource routes such as `GET /products/:id`; it reduces the need to create a separate route for every optional filter combination.
+
+### Query Parameters and Dynamic Filtering
+
+- Use `req.params` for values embedded in the route path and `req.query` for optional query-string values.
+- Query parameter values arrive as strings, so validate and convert numeric inputs before using them in numerical conditions.
+- Use a `conditions` array to collect SQL condition expressions and a separate `values` array to collect the corresponding parameter values.
+- Generate placeholders such as `$1`, `$2` and `$3` based on the current length of the values array.
+- Pass the values array separately to `pool.query(query, values)`; do not concatenate user-provided values into SQL.
+- Join optional conditions with `AND` when all supplied filters must match.
+- If no filters are supplied, omit the `WHERE` clause so the endpoint can continue returning all products.
+- Validate individual filter values and also validate relationships between fields, such as requiring `minPrice` to be less than or equal to `maxPrice`.
+- Dynamic SQL should be used where query conditions vary; it does not replace separate Express routes for different resource operations.
+- Use a resource path such as `/products/:id` when the intention is to retrieve one identified product. Use collection query parameters when searching or filtering the products collection.
 
 ### Centralized Error Handling
 
@@ -84,6 +101,7 @@
 - Parameterized queries use placeholders such as `$1`, `$2` and `$3`.
 - Query values are supplied separately from the SQL statement.
 - PostgreSQL `RETURNING *` can return the affected record after INSERT, UPDATE or DELETE.
+- Dynamic query construction can combine a variable number of optional conditions while keeping their values parameterized.
 
 ### Relationships and Joins
 
