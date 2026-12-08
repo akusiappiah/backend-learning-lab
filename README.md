@@ -58,6 +58,7 @@ backend-learning-lab/
 - Separate Products and Categories routers
 - Nested routes for retrieving products belonging to a category
 - Centralized error handling using `next(error)`
+- Query parameters using `req.query` for optional resource filters
 
 ### PostgreSQL Integration
 
@@ -70,6 +71,9 @@ backend-learning-lab/
 - Handling PostgreSQL errors through route-level and centralized error handling
 - Querying one-to-many relationships between categories and products
 - Using SQL joins and aggregate counts to inspect category/product relationships
+- Building dynamic SQL conditions for optional product filters
+- Combining category, minimum-price and maximum-price filters in one endpoint
+- Validating filter inputs and minimum/maximum price ranges
 
 ## Running the API
 
