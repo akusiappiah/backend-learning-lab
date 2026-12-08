@@ -1,112 +1,95 @@
-\# Mistakes and Lessons Learned
+# Mistakes and Lessons Learned
 
+## JavaScript and Node.js
 
+### Arrays and Objects
 
-\## JavaScript and Node.js
+- An object represents an individual item with properties.
+- An array stores multiple items.
+- `find()` returns the first matching item.
+- `filter()` returns all matching items.
+- `findIndex()` returns `-1` when no matching item exists.
 
+### Modules
 
+- `module.exports` makes functionality available to other files.
+- `require()` imports exported functionality.
+- Separating application logic into modules improves organisation and reuse.
 
-\### Arrays and Objects
+### Asynchronous Programming
 
-\- An object represents an individual item with properties.
+- Promises can resolve successfully or reject with an error.
+- `async/await` makes asynchronous code easier to read.
+- `try/catch` handles errors from awaited operations.
 
-\- An array stores multiple items.
+## Express.js
 
-\- `find()` returns the first matching item.
+### Request and Response Handling
 
-\- `filter()` returns all matching items.
+- `req.params` contains route parameters, which are received as strings.
+- `express.json()` allows Express to read JSON request bodies.
+- `res.json()` sends JSON responses.
+- `return` prevents further route execution after sending an early response.
+- A route such as `router.put("/:id", ...)` requires an ID segment; `PUT /products` does not match it, while `PUT /products/31` does.
 
-\- `findIndex()` returns `-1` when no matching item exists.
+### Middleware and Request Logging
 
+- Middleware runs during the request-response cycle.
+- Calling `next()` without an error passes control to the next middleware or matching route.
+- Register request-logging middleware before the routes so it can observe their responses.
+- `Date.now()` can be used before and after request processing to calculate elapsed time.
+- Listening for the response `finish` event allows the logger to record the final status code and duration after the response has been sent.
+- The logger can record successful responses as well as 404 and 500 responses.
 
+### Express Router
 
-\### Modules
+- `express.Router()` creates a modular route handler.
+- Mounting a router with `app.use("/products", productsRouter)` connects its routes to the `/products` path prefix.
+- A router route declared as `router.get("/")` maps to `GET /products` when mounted at `/products`.
+- A router route declared as `router.get("/:id")` maps to `GET /products/:id`.
+- Moving related routes into `routes/products.js` keeps the main application file easier to maintain.
 
-\- `module.exports` makes functionality available to other files.
+### Centralized Error Handling
 
-\- `require()` imports exported functionality.
+- Express identifies error-handling middleware by its four-parameter signature: `(err, req, res, next)`.
+- Calling `next(error)` forwards an error to Express error-handling middleware.
+- A route must accept `next` as a callback parameter when explicitly forwarding errors with `next(error)`.
+- The central error handler should be registered after the routes and router mounting so it can receive errors passed forward by them.
+- Detailed errors should be logged on the server; API clients should receive a safe, generic message for unexpected server errors.
+- Route-level validation errors (400) and missing-record responses (404) can remain handled in their routes.
+- Special database errors can be mapped to appropriate client responses. PostgreSQL error code `23503` represents a foreign-key violation.
+- A controlled invalid-column test produced PostgreSQL error code `42703` and confirmed that the central handler returned HTTP 500 with a generic client-facing message.
 
-\- Separating application logic into modules improves organisation and reuse.
+### HTTP Status Codes
 
+- `200`: Successful request.
+- `201`: Resource created successfully.
+- `400`: Invalid request.
+- `404`: Resource not found.
+- `500`: Unexpected server-side error.
 
+## PostgreSQL Integration
 
-\### Asynchronous Programming
+### Database Connection
 
-\- Promises can resolve successfully or reject with an error.
+- The `pg` package provides PostgreSQL connectivity for Node.js.
+- `dotenv` loads configuration from environment variables.
+- Database credentials should not be committed to GitHub.
 
-\- `async/await` makes asynchronous code easier to read.
+### SQL Queries
 
-\- `try/catch` handles errors from awaited operations.
+- Parameterized queries use placeholders such as `$1`, `$2` and `$3`.
+- Query values are supplied separately from the SQL statement.
+- PostgreSQL `RETURNING *` can return the affected record after INSERT, UPDATE or DELETE.
 
+### Validation and Errors
 
+- Invalid input should be rejected before executing database operations.
+- PostgreSQL error code `23503` represents a foreign-key violation.
+- PostgreSQL error code `42703` represents an undefined column.
+- A database record that does not exist should produce an appropriate `404` response.
 
-\## Express.js
+### Data Persistence
 
-
-
-\### Request and Response Handling
-
-\- `req.params` contains route parameters, which are received as strings.
-
-\- `express.json()` allows Express to read JSON request bodies.
-
-\- `res.json()` sends JSON responses.
-
-\- `return` prevents further route execution after sending an early response.
-
-
-
-\### HTTP Status Codes
-
-\- `200`: Successful request.
-
-\- `201`: Resource created successfully.
-
-\- `400`: Invalid request.
-
-\- `404`: Resource not found.
-
-\- `500`: Server-side error.
-
-
-
-\## PostgreSQL Integration
-
-
-
-\### Database Connection
-
-\- The `pg` package provides PostgreSQL connectivity for Node.js.
-
-\- `dotenv` loads configuration from environment variables.
-
-\- Database credentials should not be committed to GitHub.
-
-
-
-\### SQL Queries
-
-\- Parameterized queries use placeholders such as `$1`, `$2` and `$3`.
-
-\- Query values are supplied separately from the SQL statement.
-
-\- PostgreSQL `RETURNING \*` can return the affected record after INSERT, UPDATE or DELETE.
-
-
-
-\### Validation and Errors
-
-\- Invalid input should be rejected before executing database operations.
-
-\- PostgreSQL error code `23503` represents a foreign-key violation.
-
-\- A database record that does not exist should produce an appropriate `404` response.
-
-
-
-\### Data Persistence
-
-\- In-memory array changes disappear when the application restarts.
-
-\- PostgreSQL stores records persistently, independently of the Node.js process.
-
+- In-memory array changes disappear when the application restarts.
+- PostgreSQL stores records persistently, independently of the Node.js process.
