@@ -48,6 +48,9 @@
 - A router route declared as `router.get("/")` maps to `GET /products` when mounted at `/products`.
 - A router route declared as `router.get("/:id")` maps to `GET /products/:id`.
 - Moving related routes into `routes/products.js` keeps the main application file easier to maintain.
+- A separate Categories Router can be mounted at `/categories`, keeping category endpoints separate from product endpoints.
+- Route patterns represent different resources: `GET /categories/:id` retrieves one category, while `GET /categories/:id/products` retrieves products related to that category.
+- The additional `/products` segment in a nested route identifies the related resource being requested; it is not interchangeable with the category-detail route.
 
 ### Centralized Error Handling
 
@@ -81,6 +84,13 @@
 - Parameterized queries use placeholders such as `$1`, `$2` and `$3`.
 - Query values are supplied separately from the SQL statement.
 - PostgreSQL `RETURNING *` can return the affected record after INSERT, UPDATE or DELETE.
+
+### Relationships and Joins
+
+- A one-to-many relationship means one category can be associated with multiple products; the product table stores the category's foreign key.
+- A `LEFT JOIN` keeps every row from the left-hand table, even when there is no matching row in the right-hand table.
+- When counting related records after a `LEFT JOIN`, use `COUNT(p.product_id)` rather than `COUNT(*)` if categories with no products must show a count of zero. `COUNT(column)` ignores NULL values, while `COUNT(*)` counts the joined row.
+- An empty products result does not by itself prove that the category is missing. Check that the category exists first to distinguish an existing category with zero products (200 and `[]`) from an unknown category (404).
 
 ### Validation and Errors
 

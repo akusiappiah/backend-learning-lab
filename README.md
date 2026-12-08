@@ -29,7 +29,8 @@ backend-learning-lab/
     ├── db.js
     ├── expressServer.js
     ├── routes/
-    │   └── products.js
+    │   ├── products.js
+    │   └── categories.js
     ├── package.json
     ├── package-lock.json
     └── ...
@@ -54,6 +55,8 @@ backend-learning-lab/
 - HTTP status codes and response handling
 - Request-logging middleware and request-duration measurement
 - Modular route organisation using `express.Router()`
+- Separate Products and Categories routers
+- Nested routes for retrieving products belonging to a category
 - Centralized error handling using `next(error)`
 
 ### PostgreSQL Integration
@@ -65,6 +68,8 @@ backend-learning-lab/
 - Using parameterized SQL queries
 - Basic request validation and database error handling
 - Handling PostgreSQL errors through route-level and centralized error handling
+- Querying one-to-many relationships between categories and products
+- Using SQL joins and aggregate counts to inspect category/product relationships
 
 ## Running the API
 

@@ -43,6 +43,20 @@
 - Tested the central handler using a controlled invalid SQL column reference. PostgreSQL returned error code `42703`; the full error was logged on the server while the API client received the generic 500 response `{ "error": "Something went wrong" }`.
 - Restored the original SQL query and confirmed that GET `/products` worked again.
 
+### Day 7 – Categories API and PostgreSQL Relationships
+
+- Reviewed the existing `categories` and `products` tables and their one-to-many relationship: one category can have many products, while each product references a category through `category_id`.
+- Used a `LEFT JOIN` with `COUNT(p.product_id)` to count products in each category while retaining categories with no matching products.
+- Confirmed that the current category counts were Electronics: 9, Books: 2, Sports: 6, Consumables: 1 and Test Category: 0.
+- Created a dedicated `routes/categories.js` file using `express.Router()`.
+- Implemented `GET /categories` to retrieve all categories.
+- Implemented `GET /categories/:id` to retrieve one category, returning the first row as an object with `result.rows[0]`.
+- Implemented `GET /categories/:id/products` to retrieve all products belonging to a category.
+- Used `req.params.id`, numeric validation, parameterized SQL queries and `next(error)` for unexpected errors.
+- Checked that a category exists before querying its products, so an existing category with no products returns `200` and an empty array, while an unknown category returns `404`.
+- Mounted the Categories Router in `expressServer.js` using `app.use("/categories", categoriesRouter)`.
+- Tested the category endpoints in Postman, including successful requests, a category that has no products, an unknown category and a non-numeric ID.
+
 ### Current Milestone
 
-Completed the core database-backed product CRUD operations and Day 6 Express middleware, router separation and centralized error handling. Verified the endpoints and error-handling behaviour using Postman and the server terminal.
+Completed the database-backed product CRUD routes, Day 6 Express middleware, router separation and centralized error handling, and Day 7 category routes and one-to-many relationship queries. Verified the implemented endpoints and validation behaviour using Postman and the server terminal.
