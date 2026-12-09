@@ -50,7 +50,7 @@ backend-learning-lab/
 
 - Creating an HTTP server
 - Express application setup
-- GET, POST, PUT and DELETE routes
+- GET, POST, PUT, PATCH and DELETE routes
 - Route parameters and JSON request bodies
 - HTTP status codes and response handling
 - Request-logging middleware and request-duration measurement
@@ -74,18 +74,30 @@ backend-learning-lab/
 - Building dynamic SQL conditions for optional product filters
 - Combining category, minimum-price and maximum-price filters in one endpoint
 - Validating filter inputs and minimum/maximum price ranges
+- Creating records using `INSERT ... RETURNING *`
+- Updating records using `UPDATE ... RETURNING *`
+- Implementing partial updates using PATCH and dynamically constructed SQL
+- Handling foreign-key violations using PostgreSQL error codes
+- Returning appropriate HTTP status codes for successful, invalid and missing-resource requests
+- Using `204 No Content` for successful DELETE requests
 
 ## Running the API
 
-1. Install dependencies:
+1. Open a terminal in the repository root and navigate to the project folder:
+
+   ```bash
+   cd nodejs-express
+   ```
+
+2. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Create a `.env` file inside `nodejs-express` with your local PostgreSQL connection settings.
+3. Create a `.env` file inside `nodejs-express` with your local PostgreSQL connection settings.
 
-3. Start the API:
+4. Start the API:
 
    ```bash
    npm start

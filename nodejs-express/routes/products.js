@@ -162,7 +162,6 @@ router.post("/", async (req, res, next) => {
         });
 
     } catch (error) {
-        console.error(error.message);
 
         if (error.code === "23503") {
             return res.status(400).json({
@@ -221,7 +220,6 @@ router.put("/:id", async (req, res, next) => {
         });
 
     } catch (error) {
-        console.error(error.message);
 
         if (error.code === "23503") {
             return res.status(400).json({
@@ -234,7 +232,76 @@ router.put("/:id", async (req, res, next) => {
 });
 
 
-// DELETE a product
+// PATCH a product (partial update)
+router.patch("/:id", async (req, res, next) => {
+    try {
+        const productId = Number(req.params.id);
+        const { price, stock_quantity } = req.body;
+
+        if (!Number.isInteger(productId) || productId <= 0) {
+            return res.status(400).json({ message: "Invalid product ID" });
+        }
+
+        const updates = [];
+        const values = [];
+
+        if (price !== undefined) {
+            if (!Number.isFinite(price) || price <= 0) {
+                return res.status(400).json({
+                    message: "Price must be greater than zero"
+                });
+            }
+
+            values.push(price);
+            updates.push(`price = $${values.length}`);
+        }
+
+        if (stock_quantity !== undefined) {
+            if (!Number.isInteger(stock_quantity) || stock_quantity < 0) {
+                return res.status(400).json({
+                    message: "Stock quantity must be a non-negative integer"
+                });
+            }
+
+            values.push(stock_quantity);
+            updates.push(`stock_quantity = $${values.length}`);
+        }
+
+        if (updates.length === 0) {
+            return res.status(400).json({
+                message: "Provide at least one field to update"
+            });
+        }
+
+        values.push(productId);
+
+        const query = `
+            UPDATE products
+            SET ${updates.join(", ")}
+            WHERE product_id = $${values.length}
+            RETURNING *
+        `;
+
+        const result = await pool.query(query, values);
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                message: "Product not found"
+            });
+        }
+
+        res.json({
+            message: "Product updated successfully",
+            product: result.rows[0]
+        });
+
+    } catch (error) {
+        next(error);
+    }
+});
+
+
+//DELETE a product
 router.delete("/:id", async (req, res, next) => {
     try {
         const productId = Number(req.params.id);
@@ -254,10 +321,7 @@ router.delete("/:id", async (req, res, next) => {
             return res.status(404).json({ message: "Product not found" });
         }
 
-        res.json({
-            message: "Product deleted successfully",
-            product: result.rows[0]
-        });
+	  res.status(204).send();
 
     } catch (error) {
         next(error);

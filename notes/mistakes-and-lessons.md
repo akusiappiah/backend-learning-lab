@@ -88,6 +88,30 @@
 - `404`: Resource not found.
 - `500`: Unexpected server-side error.
 
+### PUT, PATCH and DELETE
+
+- PUT is generally used to replace the complete editable representation of a resource; PATCH is used to update only selected fields.
+- A PATCH request should not require every editable field to be supplied.
+- Use `req.body` to identify which fields the client wants to update.
+- An `updates` array can store SQL assignment expressions, while a separate `values` array stores the corresponding parameter values.
+- Generate SQL placeholders dynamically using `values.length` so the query supports one or multiple fields.
+- Append the resource ID to the values array after collecting the update values, then use its corresponding placeholder in the `WHERE` clause.
+- Reject an empty PATCH request body because there is nothing to update.
+- Validate each supplied field independently. For example, price must be greater than zero and stock quantity must be a non-negative integer.
+- Use `UPDATE ... RETURNING *` to return the updated record.
+- Check whether the update returned a row. If no row was returned, the requested product does not exist and the API should respond with 404.
+- A successful DELETE request can return `204 No Content`. This response must not include a JSON response body.
+- Use `DELETE ... RETURNING *` when the application needs to determine whether a record existed before deletion.
+- Validate resource IDs before executing database queries.
+
+### PostgreSQL Foreign-Key Error Handling
+
+- PostgreSQL error code `23503` indicates a foreign-key constraint violation.
+- When creating or updating a product with a category ID that does not exist, the database rejects the operation.
+- Handle this known constraint violation separately and return HTTP 400 with a clear message.
+- Forward unexpected database errors using `next(error)` so the centralized error handler can process them.
+- Avoid exposing raw database errors to API clients.
+
 ## PostgreSQL Integration
 
 ### Database Connection

@@ -69,6 +69,22 @@
 - Tested all-products retrieval, individual filters, combined filters, invalid category input, invalid price input and an invalid price range in Postman. Valid requests returned 200 and invalid filters returned 400.
 - Confirmed that a combined category and price filter produces conditions such as `category_id = $1`, `price >= $2` and `price <= $3`, with the values passed separately as `[1, 200, 500]`.
 
+### Day 9 – Product Creation, Partial Updates and Deletion
+
+- Reviewed the difference between PUT and PATCH: PUT replaces the full set of editable resource fields, while PATCH updates only the fields supplied in the request.
+- Implemented and tested POST `/products` with request validation, parameterized SQL and `INSERT ... RETURNING *`.
+- Confirmed that a successful product creation returns HTTP `201 Created`.
+- Handled PostgreSQL foreign-key violation code `23503` when a submitted category does not exist, returning HTTP `400 Bad Request` with a clear error message.
+- Implemented PATCH `/products/:id` to update either `price`, `stock_quantity` or both fields.
+- Used `updates` and `values` arrays to construct SQL assignments dynamically while keeping user-provided values parameterized.
+- Used `values.length` to generate the correct SQL placeholder positions and appended the product ID for the `WHERE` condition.
+- Added validation to reject prices less than or equal to zero, negative or non-integer stock quantities, and empty PATCH request bodies.
+- Used `UPDATE ... RETURNING *` to return the updated product and handled products that do not exist with HTTP `404 Not Found`.
+- Updated DELETE `/products/:id` to return HTTP `204 No Content` after successful deletion.
+- Tested the DELETE route with a valid ID, a nonexistent ID and an invalid non-numeric ID.
+- Verified the expected responses in Postman: successful deletion returned 204, a missing product returned 404, and an invalid ID returned 400.
+- Tested PATCH with a single field, multiple fields, invalid price, invalid stock quantity, an empty request body and a nonexistent product ID. All tests returned the expected status codes and messages.
+
 ### Current Milestone
 
-Completed the database-backed product CRUD routes, Day 6 Express middleware, router separation and centralized error handling, Day 7 category routes and one-to-many relationship queries, and Day 8 optional product filtering with parameterized dynamic SQL. Verified the implemented endpoints and validation behaviour using Postman and the server terminal.
+Completed Days 1–9 of the Node.js and Express.js training, including JavaScript fundamentals, asynchronous programming, Express routing and middleware, PostgreSQL integration, database-backed CRUD operations, category relationships, dynamic product filtering, product creation, partial updates and deletion. Verified the implemented endpoints, validation behaviour and error responses using Postman and the server terminal.
