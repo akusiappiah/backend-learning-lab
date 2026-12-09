@@ -33,6 +33,7 @@ backend-learning-lab/
     │   └── categories.js
     ├── package.json
     ├── package-lock.json
+    ├── Backend Learning Lab – Products API.postman_collection.json
     └── ...
 ```
 
@@ -92,10 +93,12 @@ Base URL: `http://localhost:3000`
 | Method | Endpoint                   | Description                                  |
 | ------ | -------------------------- | -------------------------------------------- |
 | GET    | `/categories`              | Retrieve all categories                      |
+| GET    | `/categories/:id`          | Retrieve a category by ID                    |
 | GET    | `/categories/:id/products` | Retrieve a category with its products        |
 | GET    | `/products`                | Retrieve all products, with optional filters |
 | GET    | `/products/:id`            | Retrieve a product by ID                     |
 | POST   | `/products`                | Create a new product                         |
+| PUT    | `/products/:id`            | Fully update a product                       |
 | PATCH  | `/products/:id`            | Partially update a product                   |
 | DELETE | `/products/:id`            | Delete a product                             |
 
@@ -114,6 +117,33 @@ GET /products?categoryId=1&minPrice=200&maxPrice=500
 ```
 
 Filters can also be used individually or combined.
+
+## Postman API Collection
+
+A Postman collection containing requests for testing the Products and Categories API is included in the `nodejs-express` folder.
+
+Collection file:
+
+`nodejs-express/Backend Learning Lab – Products API.postman_collection.json`
+
+The collection includes requests for:
+
+- Retrieving all categories and individual categories
+- Retrieving products belonging to a category
+- Retrieving, filtering and searching products by ID
+- Creating new products
+- Fully and partially updating products
+- Deleting products
+- Testing invalid inputs and missing resources
+
+### Importing the Collection
+
+1. Open Postman.
+2. Select **Import**.
+3. Choose the collection JSON file from the `nodejs-express` folder.
+4. Open the imported collection.
+5. Ensure the API server is running on `http://localhost:3000`.
+6. Select a request and click **Send** to test the endpoint.
 
 ## Running the API
 
