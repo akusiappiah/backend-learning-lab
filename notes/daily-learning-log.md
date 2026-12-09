@@ -85,6 +85,25 @@
 - Verified the expected responses in Postman: successful deletion returned 204, a missing product returned 404, and an invalid ID returned 400.
 - Tested PATCH with a single field, multiple fields, invalid price, invalid stock quantity, an empty request body and a nonexistent product ID. All tests returned the expected status codes and messages.
 
+### Day 10 – API Review, SQL JOIN and Project Documentation
+
+- Reviewed the request-response lifecycle in Express, including request-logging middleware, router matching, route parameters, PostgreSQL queries and JSON responses.
+- Reviewed the `GET /products/:id` route and confirmed its handling of valid IDs, invalid IDs, missing products and unexpected database errors.
+- Enhanced `GET /categories/:id/products` to return the category ID, category name and its associated products in a structured JSON response.
+- Replaced the separate category-existence and product-retrieval queries with one parameterized SQL query using `LEFT JOIN`.
+- Used `LEFT JOIN` to ensure that categories without products are still returned.
+- Used JavaScript `.filter()` to remove rows where `product_id` is `NULL`, and `.map()` to transform database rows into product objects.
+- Tested the enhanced endpoint in Postman:
+  - Category 1 returned its name and nine Electronics products.
+  - Category 5 returned its name and an empty products array.
+  - Category 999 returned HTTP `404 Not Found`.
+- Reviewed the purpose of `.env` and `.env.example` in managing database configuration securely.
+- Created `.env.example` with placeholder database connection settings, without exposing actual credentials.
+- Verified that `.env` is ignored by Git while `.env.example` is available for tracking.
+- Updated the README to document project technologies, structure, learning progress, API endpoints, filtering options and setup instructions.
+
 ### Current Milestone
 
-Completed Days 1–9 of the Node.js and Express.js training, including JavaScript fundamentals, asynchronous programming, Express routing and middleware, PostgreSQL integration, database-backed CRUD operations, category relationships, dynamic product filtering, product creation, partial updates and deletion. Verified the implemented endpoints, validation behaviour and error responses using Postman and the server terminal.
+Completed Days 1–10 of the Node.js and Express.js training, including JavaScript fundamentals, asynchronous programming, Express routing and middleware, PostgreSQL integration, database-backed CRUD operations, category relationships, dynamic product filtering, product creation, partial updates, deletion, SQL JOIN operations and project documentation.
+
+Verified the implemented endpoints, validation behaviour and error responses using Postman and the server terminal. The project is now ready for final mini-project review and submission preparation.

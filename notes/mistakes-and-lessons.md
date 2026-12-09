@@ -145,3 +145,26 @@
 
 - In-memory array changes disappear when the application restarts.
 - PostgreSQL stores records persistently, independently of the Node.js process.
+
+### SQL JOIN and Structured API Responses
+
+- A SQL `JOIN` retrieves related information from multiple tables using a common column.
+- `LEFT JOIN` preserves records from the left-hand table even when there are no matching records in the right-hand table.
+- When retrieving a category and its products, a `LEFT JOIN` ensures that a category without products is still returned.
+- When a category has no matching products, the product columns returned by PostgreSQL contain `NULL`.
+- `result.rows` is an array of database rows, even when the query returns only one category.
+- JavaScript `.filter()` can remove rows that do not represent actual products, such as rows where `product_id` is `NULL`.
+- JavaScript `.map()` can transform database rows into a structured array of product objects.
+- Combining `.filter()` and `.map()` allows a SQL result to be converted into a nested JSON response containing category information and its products.
+- An existing category with no products should return the category with an empty `products` array, not a 404 response.
+- A nonexistent category should return 404. Checking whether the query returned any category row makes this distinction possible.
+
+### Environment Configuration and Git
+
+- `.env` stores local environment variables, including database credentials.
+- `.env.example` provides a template showing which environment variables are required without exposing actual credentials.
+- Use placeholder values in `.env.example`, never actual database passwords.
+- Add `.env` to `.gitignore` so credentials are not committed to GitHub.
+- Keep `.env.example` available for Git tracking so someone cloning the repository can configure their own environment.
+- Use `git status` to check which files are modified, untracked or staged.
+- Use `git check-ignore .env` to confirm that Git ignores the actual environment file.

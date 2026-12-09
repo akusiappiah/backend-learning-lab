@@ -59,24 +59,45 @@ router.get("/:id/products", async (req, res, next) => {
         }
 
         // Check whether category exists
-        const categoryResult = await pool.query(
-            "SELECT * FROM categories WHERE category_id = $1",
+        const result = await pool.query(
+            `SELECT
+                c.category_id,
+                c.category_name,
+                p.product_id,
+                p.product_name,
+                p.price,
+                p.stock_quantity,
+                p.is_active
+            FROM categories c
+            LEFT JOIN products p
+                ON c.category_id = p.category_id
+            WHERE c.category_id = $1
+            ORDER BY p.product_id`,
             [categoryId]
         );
 
-        if (categoryResult.rows.length === 0) {
+        if (result.rows.length === 0) {
             return res.status(404).json({
                 message: "Category not found"
             });
         }
 
         // Retrieve products belonging to the category
-        const productResult = await pool.query(
-            "SELECT * FROM products WHERE category_id = $1 ORDER BY product_id",
-            [categoryId]
-        );
+	const category = {
+            category_id: result.rows[0].category_id,
+            category_name: result.rows[0].category_name,
+            products: result.rows
+                .filter(row => row.product_id !== null)
+                .map(row => ({
+                    product_id: row.product_id,
+                    product_name: row.product_name,
+                    price: row.price,
+                    stock_quantity: row.stock_quantity,
+                    is_active: row.is_active
+                }))
+        };
 
-        res.json(productResult.rows);
+        res.json(category);
 
     } catch (error) {
         next(error);
