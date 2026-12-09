@@ -123,7 +123,8 @@ router.post("/", async (req, res, next) => {
             product_name.trim() === "" ||
             category_id === undefined ||
             price === undefined ||
-            stock_quantity === undefined
+            stock_quantity === undefined ||
+            (is_active !== undefined && typeof is_active !== "boolean")
         ) {
             return res.status(400).json({
                 message: "Product name, category ID, price and stock quantity are required"
@@ -188,7 +189,7 @@ router.put("/:id", async (req, res, next) => {
         if (
             typeof product_name !== "string" ||
             product_name.trim() === "" ||
-            !Number.isInteger(category_id) ||
+            (!Number.isInteger(category_id) || category_id <= 0) ||
             !Number.isFinite(price) ||
             price <= 0 ||
             !Number.isInteger(stock_quantity) ||
