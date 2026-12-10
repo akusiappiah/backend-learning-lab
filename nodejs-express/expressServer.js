@@ -2,6 +2,8 @@ const express = require("express");
 const productsRouter = require("./routes/products");
 const categoriesRouter = require("./routes/categories");
 
+const PORT = process.env.PORT || 3000;
+
 const app = express();
 
 app.use(express.json());
@@ -37,11 +39,19 @@ app.get("/", (req, res) => {
 app.use((err, req, res, next) => {
     console.error("Application error:", err);
 
+    // Handle malformed JSON
+    if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+        return res.status(400).json({
+            message: "Invalid JSON format"
+        });
+    }
+
     res.status(500).json({
         error: "Something went wrong"
     });
 });
 
-app.listen(3000, () => {
-    console.log("Express server running on port 3000");
+
+app.listen(PORT, () => {
+    console.log(`Express server running on port ${PORT}`);
 });

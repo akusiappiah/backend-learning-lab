@@ -26,15 +26,32 @@ backend-learning-lab/
 │   ├── daily-learning-log.md
 │   └── mistakes-and-lessons.md
 └── nodejs-express/
+    ├── .env.example
     ├── db.js
+    ├── schema.sql
     ├── expressServer.js
     ├── routes/
     │   ├── products.js
     │   └── categories.js
+    ├── practice/
+    │   ├── hello.js
+    │   ├── exercise2.js
+    │   ├── exercise3.js
+    │   ├── exercise4.js
+    │   ├── asyncProducts.js
+    │   ├── calculator.js
+    │   ├── app.js
+    │   ├── productApp.js
+    │   ├── productService.js
+    │   ├── taxApp.js
+    │   ├── taxCalculator.js
+    │   ├── server.js
+    │   ├── testDb.js
+    │   ├── testProducts.js
+    │   └── validationDemo.js
     ├── package.json
     ├── package-lock.json
-    ├── Backend Learning Lab – Products API.postman_collection.json
-    └── ...
+    └── Backend Learning Lab – Products API.postman_collection.json
 ```
 
 ## Learning Progress
@@ -86,9 +103,9 @@ backend-learning-lab/
 
 ## API Endpoints
 
-The Express API runs locally on port `3000`.
+The Express API defaults to port `3000`. The port can be changed by setting the `PORT` environment variable.
 
-Base URL: `http://localhost:3000`
+Base URL (default): `http://localhost:3000`
 
 | Method | Endpoint                   | Description                                  |
 | ------ | -------------------------- | -------------------------------------------- |
@@ -142,8 +159,35 @@ The collection includes requests for:
 2. Select **Import**.
 3. Choose the collection JSON file from the `nodejs-express` folder.
 4. Open the imported collection.
-5. Ensure the API server is running on `http://localhost:3000`.
+5. Ensure the API server is running on the configured port (default: `http://localhost:3000`).
 6. Select a request and click **Send** to test the endpoint.
+
+## Database Setup
+
+The project uses PostgreSQL.
+
+### 1. Create a Database
+
+Create a new, empty PostgreSQL database named `products_api`.
+
+### 2. Create Tables and Seed Data
+
+Run the SQL script in `nodejs-express/schema.sql` against the new database.
+
+Using pgAdmin:
+
+1. Select the `products_api` database.
+2. Open Query Tool.
+3. Open `nodejs-express/schema.sql`.
+4. Execute the complete SQL script.
+
+The script creates the `categories` and `products` tables, including their constraints and relationships, and inserts sample records.
+
+### 3. Configure Environment Variables
+
+Create a `.env` file inside `nodejs-express` and configure your PostgreSQL connection details. Set `DB_NAME=products_api`.
+
+See `.env.example` for the required environment variables.
 
 ## Running the API
 
@@ -164,9 +208,10 @@ The collection includes requests for:
    Configure the following variables with your local PostgreSQL settings:
 
    ```env
+   PORT=3000
    DB_HOST=localhost
    DB_PORT=5432
-   DB_NAME=shop_practice
+   DB_NAME=products_api
    DB_USER=your_database_user
    DB_PASSWORD=your_database_password
    ```
@@ -179,7 +224,7 @@ The collection includes requests for:
    npm start
    ```
 
-The API uses the local `shop_practice` database during development.
+The API uses the local `products_api` database during development.
 
 **Important:** The `.env` file contains local database credentials. It is excluded from Git and must never be committed. Only `.env.example` should be committed, without actual passwords or credentials.
 
