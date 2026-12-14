@@ -128,11 +128,11 @@ The first Prisma model created was `Author`.
 
 model Author {
 
-&#x20; id    Int    @id @default(autoincrement())
+  id    Int    @id @default(autoincrement())
 
-&#x20; name  String
+  name  String
 
-&#x20; email String @unique
+  email String @unique
 
 }
 
@@ -280,13 +280,13 @@ The main Prisma operations used were:
 
 await prisma.author.create({
 
-&#x20;   data: {
+    data: {
 
-&#x20;       name: "Ada Lovelace",
+        name: "Ada Lovelace",
 
-&#x20;       email: "ada.lovelace@example.com"
+        email: "ada.lovelace@example.com"
 
-&#x20;   }
+    }
 
 });
 
@@ -342,27 +342,27 @@ The script executed successfully and returned:
 
 Created author: {
 
-&#x20; id: 1,
+  id: 1,
 
-&#x20; name: 'Ada Lovelace',
+  name: 'Ada Lovelace',
 
-&#x20; email: 'ada.lovelace@example.com'
+  email: 'ada.lovelace@example.com'
 
 }
 
 
 
-All authors: \[
+All authors: [
 
-&#x20; {
+  {
 
-&#x20;   id: 1,
+    id: 1,
 
-&#x20;   name: 'Ada Lovelace',
+    name: 'Ada Lovelace',
 
-&#x20;   email: 'ada.lovelace@example.com'
+    email: 'ada.lovelace@example.com'
 
-&#x20; }
+  }
 
 ]
 
@@ -439,5 +439,7 @@ The implementation was committed and merged into the repository's `main` branch.
 
 
 **End of Day 1 notes**
+
+
 
 
