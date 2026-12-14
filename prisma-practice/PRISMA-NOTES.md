@@ -76,28 +76,16 @@ The existing SQL learning database and Express project were kept separate.
 
 The project uses the following packages:
 
-
-
 | Package | Purpose |
-
 |---|---|
-
 | `prisma` | Prisma CLI and development tooling |
-
 | `@prisma/client` | Prisma Client functionality |
-
 | `@prisma/adapter-pg` | PostgreSQL driver adapter |
-
 | `pg` | PostgreSQL Node.js driver |
-
 | `dotenv` | Loads environment variables |
-
 | `tsx` | Executes TypeScript-compatible code |
 
-
-
 Prisma CLI and `tsx` are development dependencies.
-
 
 
 ### 4. Prisma configuration
