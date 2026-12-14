@@ -2,16 +2,19 @@
 
 ## Overview
 
-This repository documents my practical learning journey in backend development using Node.js, Express.js, and PostgreSQL.
+This repository documents my practical learning journey in backend development, starting with JavaScript, Node.js, Express.js and PostgreSQL, and now extending to Prisma ORM.
 
-The goal is to understand backend development fundamentals through hands-on exercises and progressively build a database-driven REST API.
+The goal is to understand backend development fundamentals through hands-on exercises and progressively build database-driven applications while keeping each learning project organised and documented.
 
 ## Technologies
 
 - Node.js
 - Express.js
+- Prisma ORM
+- Prisma Client
 - PostgreSQL
 - JavaScript
+- TypeScript (generated Prisma Client)
 - npm
 - Postman
 - Git and GitHub
@@ -25,34 +28,45 @@ backend-learning-lab/
 ├── notes/
 │   ├── daily-learning-log.md
 │   └── mistakes-and-lessons.md
-└── nodejs-express/
+├── nodejs-express/
+│   ├── .env.example
+│   ├── db.js
+│   ├── schema.sql
+│   ├── expressServer.js
+│   ├── routes/
+│   │   ├── products.js
+│   │   └── categories.js
+│   ├── practice/
+│   │   ├── hello.js
+│   │   ├── exercise2.js
+│   │   ├── exercise3.js
+│   │   ├── exercise4.js
+│   │   ├── asyncProducts.js
+│   │   ├── calculator.js
+│   │   ├── app.js
+│   │   ├── productApp.js
+│   │   ├── productService.js
+│   │   ├── taxApp.js
+│   │   ├── taxCalculator.js
+│   │   ├── server.js
+│   │   ├── testDb.js
+│   │   ├── testProducts.js
+│   │   └── validationDemo.js
+│   ├── package.json
+│   ├── package-lock.json
+│   └── Backend Learning Lab – Products API.postman_collection.json
+└── prisma-practice/
     ├── .env.example
-    ├── db.js
-    ├── schema.sql
-    ├── expressServer.js
-    ├── routes/
-    │   ├── products.js
-    │   └── categories.js
-    ├── practice/
-    │   ├── hello.js
-    │   ├── exercise2.js
-    │   ├── exercise3.js
-    │   ├── exercise4.js
-    │   ├── asyncProducts.js
-    │   ├── calculator.js
-    │   ├── app.js
-    │   ├── productApp.js
-    │   ├── productService.js
-    │   ├── taxApp.js
-    │   ├── taxCalculator.js
-    │   ├── server.js
-    │   ├── testDb.js
-    │   ├── testProducts.js
-    │   └── validationDemo.js
     ├── package.json
-    ├── package-lock.json
-    └── Backend Learning Lab – Products API.postman_collection.json
+    ├── prisma.config.ts
+    ├── prisma/
+    │   ├── schema.prisma
+    │   └── migrations/
+    └── scripts/
+        └── author.js
 ```
+
+Generated Prisma Client files and local environment files are not committed.
 
 ## Learning Progress
 
@@ -100,6 +114,20 @@ backend-learning-lab/
 - Handling foreign-key violations using PostgreSQL error codes
 - Returning appropriate HTTP status codes for successful, invalid and missing-resource requests
 - Using `204 No Content` for successful DELETE requests
+
+### Prisma ORM — Day 1
+
+- Setting up Prisma ORM 7 in a separate project folder
+- Configuring Prisma using `prisma.config.ts`
+- Connecting Prisma to PostgreSQL with the PostgreSQL driver adapter
+- Managing the database connection string through environment variables
+- Defining an `Author` model with an auto-incrementing ID and unique email
+- Validating the Prisma schema
+- Creating and applying a database migration with `prisma migrate dev`
+- Generating Prisma Client
+- Creating an author record with Prisma Client
+- Retrieving and printing all author records
+- Using `tsx` to execute the generated TypeScript Prisma Client
 
 ## API Endpoints
 
@@ -164,7 +192,7 @@ The collection includes requests for:
 
 ## Database Setup
 
-The project uses PostgreSQL.
+The Express project uses PostgreSQL.
 
 ### 1. Create a Database
 
@@ -228,9 +256,44 @@ The API uses the local `products_api` database during development.
 
 **Important:** The `.env` file contains local database credentials. It is excluded from Git and must never be committed. Only `.env.example` should be committed, without actual passwords or credentials.
 
+## Running the Prisma Practice Project
+
+The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. The Day 1 exercise uses a PostgreSQL database named `prisma_practice`; it does not use or modify the `products_api` database.
+
+1. Navigate to the Prisma project:
+
+   ```bash
+   cd prisma-practice
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Create a local `.env` file using `.env.example` as a template, and set `DATABASE_URL` to the connection string for your own `prisma_practice` database. Do not commit the `.env` file.
+
+4. Validate the Prisma schema and apply migrations:
+
+   ```bash
+   npx prisma validate
+   npx prisma migrate dev
+   ```
+
+5. Generate Prisma Client and run the Day 1 author script:
+
+   ```bash
+   npx prisma generate
+   npx tsx .\scripts\author.js
+   ```
+
+The Day 1 script creates an author and prints all author records. Its sample email is unique, so change the sample email before running the create operation again.
+
 ## Learning Notes
 
 - [Daily Learning Log](notes/daily-learning-log.md) records completed lessons.
 - [Mistakes and Lessons Learned](notes/mistakes-and-lessons.md) records errors, corrections and lessons learned.
+- [Prisma Learning Notes](prisma-practice/PRISMA-NOTES.md) records the Prisma exercises and their outcomes.
 
 This is a practical learning repository. Exercises and implementations will evolve as new backend development concepts are covered.
