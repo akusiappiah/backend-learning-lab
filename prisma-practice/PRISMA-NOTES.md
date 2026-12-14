@@ -62,7 +62,7 @@ The project uses:
 
 
 
-The PostgreSQL database used for this exercise is `prisma\_practice`.
+The PostgreSQL database used for this exercise is `prisma_practice`.
 
 
 
@@ -166,7 +166,7 @@ npx prisma migrate dev --name init
 
 
 
-This command created a migration directory and applied the migration to the `prisma\_practice` database.
+This command created a migration directory and applied the migration to the `prisma_practice` database.
 
 
 
@@ -188,7 +188,7 @@ The migration is stored in:
 
 
 
-`prisma/migrations/20261210211322\_init/`
+`prisma/migrations/20261210211322_init/`
 
 
 
@@ -244,19 +244,19 @@ The script performs the following operations:
 
 
 
-1\. Loads environment variables.
+1. Loads environment variables.
 
-2\. Creates a PostgreSQL adapter using the database connection string.
+2. Creates a PostgreSQL adapter using the database connection string.
 
-3\. Instantiates Prisma Client with the adapter.
+3. Instantiates Prisma Client with the adapter.
 
-4\. Creates an author record.
+4. Creates an author record.
 
-5\. Retrieves all author records.
+5. Retrieves all author records.
 
-6\. Prints the results.
+6. Prints the results.
 
-7\. Handles errors and disconnects Prisma Client.
+7. Handles errors and disconnects Prisma Client.
 
 
 
@@ -300,7 +300,7 @@ The script was executed from the `prisma-practice` directory using:
 
 ```powershell
 
-npx tsx .\\scripts\\author.js
+npx tsx .\scripts\author.js
 
 ```
 
@@ -427,6 +427,7 @@ The implementation was committed and merged into the repository's `main` branch.
 
 
 **End of Day 1 notes**
+
 
 
 
