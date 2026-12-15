@@ -472,12 +472,12 @@ The final execution produced:
 
 ```text
 Book: Clean Code (ID: 1)
-Before update: 2026-12-15T10:30:04.788Z
-After update: 2026-12-15T12:49:24.776Z
+Before update: 2026-12-15T13:57:14.209Z
+After update: 2026-12-15T14:31:22.709Z
 
 Book: The Pragmatic Programmer (ID: 2)
-Before update: 2026-12-15T10:30:04.795Z
-After update: 2026-12-15T12:49:24.778Z
+Before update: 2026-12-15T13:57:14.211Z
+After update: 2026-12-15T14:31:22.712Z
 ```
 
 Both timestamps advanced, confirming that Prisma Client applies `@updatedAt` when records are updated.
