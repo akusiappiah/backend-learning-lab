@@ -421,13 +421,13 @@ Prisma Studio was opened to inspect the database models and create two book reco
 
 The following records were created:
 
-| Field          | Book 1        | Book 2                   |
-| -------------- | ------------- | ------------------------ |
-| Title          | Clean Code    | The Pragmatic Programmer |
+| Field          | Book 1            | Book 2                   |
+| -------------- | ----------------- | ------------------------ |
+| Title          | Clean Code        | The Pragmatic Programmer |
 | ISBN           | Entered in Studio | Entered in Studio        |
-| Price          | 35.99         | 42.50                    |
-| Stock          | 11            | 6                        |
-| Published date | 2008-08-01    | NULL                     |
+| Price          | 35.99             | 42.50                    |
+| Stock          | 11                | 6                        |
+| Published date | 2008-08-01        | NULL                     |
 
 The database also generated the `id`, `created_at`, and `updated_at` values.
 
@@ -448,27 +448,39 @@ A diagnostic script was created:
 The first execution failed with:
 
 ```text
-TypeError: Cannot read properties of undefined (reading 'findUnique')
+Cannot read properties of undefined (reading 'findUnique')
 ```
 
-The generated Prisma Client did not yet expose the new Book model. Running `npx prisma generate` regenerated the client, after which the diagnostic script executed successfully.
+The generated Prisma Client did not yet expose the new Book model. Running `npx prisma generate` regenerated the client, after which the script executed successfully.
 
-The script updated the stock values of both books through Prisma Client and retrieved their timestamps again.
+The initial diagnostic updated the two books and retrieved their timestamps. The first timestamp changed from the unexpected epoch value to a current timestamp. The exact root cause of the initial epoch value was not established.
 
-The results were:
+#### Improving the diagnostic script
+
+The script was subsequently improved to:
+
+- Retrieve the first two books dynamically using `findMany()`, rather than relying on fixed record IDs.
+- Check that at least two books exist before proceeding.
+- Use `Promise.all()` to perform the independent updates concurrently.
+- Preserve each book's existing stock quantity while testing the timestamp behaviour.
+- Display the timestamps before and after each update.
+- SonarQube also recommended top-level `await` instead of a promise chain. The script was updated to use top-level `await` with `try/catch/finally`, ensuring Prisma disconnects after execution.
+
+SonarQube initially reported an `await` inside a loop. Replacing the sequential update loop with `Promise.all()` resolved this warning. The final display loop uses `forEach()` to pair each book with its corresponding update result.
+
+The final execution produced:
 
 ```text
-Before update: 1970-01-01T00:00:00.000Z
-After update: 2026-12-15T10:24:34.519Z
-Book 2 updatedAt: 2026-12-15T10:30:04.795Z
+Book: Clean Code (ID: 1)
+Before update: 2026-12-15T10:30:04.788Z
+After update: 2026-12-15T12:49:24.776Z
+
+Book: The Pragmatic Programmer (ID: 2)
+Before update: 2026-12-15T10:30:04.795Z
+After update: 2026-12-15T12:49:24.778Z
 ```
 
-After refreshing Prisma Studio, both records displayed their updated timestamps:
-
-- Clean Code: `2026-12-15T10:30:04.788Z`
-- The Pragmatic Programmer: `2026-12-15T10:30:04.795Z`
-
-This demonstrated that Prisma Client updates the `@updatedAt` field when records are modified.
+Both timestamps advanced, confirming that Prisma Client applies `@updatedAt` when records are updated.
 
 The initial timestamp behaviour was observed and investigated, although its exact root cause was not established.
 
@@ -492,6 +504,10 @@ The diagnostic script also initially failed because the generated Prisma Client 
 I regenerated Prisma Client, reran the script, updated both records, and confirmed the corrected timestamps in Prisma Studio.
 
 This reinforced the importance of regenerating Prisma Client after schema changes and verifying database behaviour through actual operations.
+
+- SonarQube flagged the initial sequential update loop because it contained await inside a loop.
+- Replacing the loop with `Promise.all()` allowed independent updates to run concurrently and resolved the warning.
+- SonarQube also flagged the promise chain used for script execution. Replacing it with top-level `await` and `try/catch/finally` improved readability while preserving error handling and database cleanup.
 
 ### 12. Day 2 outcome
 
