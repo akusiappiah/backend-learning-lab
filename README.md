@@ -258,7 +258,7 @@ The API uses the local `products_api` database during development.
 
 ## Running the Prisma Practice Project
 
-The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. The Day 1 exercise uses a PostgreSQL database named `prisma_practice`; it does not use or modify the `products_api` database.
+The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. The Day 1 and Day 2 exercises use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database.
 
 1. Navigate to the Prisma project:
 
@@ -289,6 +289,26 @@ The Prisma exercises are kept in `prisma-practice`, separate from the existing E
    ```
 
 The Day 1 script creates an author and prints all author records. Its sample email is unique, so change the sample email before running the create operation again.
+
+### Day 2 - Prisma Models and Prisma Studio
+
+Day 2 introduced the `Book` model alongside the existing `Author` model. The exercise covered scalar types, optional fields, field and model attributes, database naming mappings, default values, and automatic timestamps.
+
+The Book model was migrated to the `prisma_practice` database. Prisma Client was regenerated, and Prisma Studio was used to create, inspect, and update book records.
+
+To open Prisma Studio:
+
+```bash
+npx prisma studio
+```
+
+A diagnostic script was also created to investigate the `@updatedAt` attribute:
+
+```bash
+npx tsx ./scripts/check-updated-at.js
+```
+
+The script demonstrated how Prisma Client updates the timestamp when a record is modified. See the Prisma Learning Notes for the detailed Day 2 exercise and findings.
 
 ## Learning Notes
 
