@@ -520,3 +520,393 @@ The practical exercise demonstrated how Prisma schema definitions translate into
 ---
 
 **End of Day 2 notes**
+
+
+---
+
+## Day 3 - Prisma Relations: One-to-Many and Many-to-Many
+
+### 1. Learning objectives
+
+The objectives for Day 3 were to:
+
+- Understand how Prisma represents relationships between models.
+- Distinguish relation fields from scalar fields and physical database columns.
+- Implement a one-to-many relationship between Author and Book.
+- Implement a many-to-many relationship between Book and Genre.
+- Understand foreign keys and Prisma's implicit many-to-many join table.
+- Apply and inspect migrations that create the relationships.
+- Understand the referential actions `Restrict`, `SetNull`, and `Cascade`.
+- Verify the relationships using Prisma Studio, Prisma Client scripts, and PostgreSQL metadata.
+
+### 2. The final Prisma schema
+
+The Day 3 schema contains three models: Author, Book, and Genre.
+
+```prisma
+model Author {
+  id    Int    @id @default(autoincrement())
+  name  String
+  email String @unique
+  books Book[]
+}
+
+model Book {
+  id          Int       @id @default(autoincrement())
+  title       String
+  isbn        String    @unique
+  price       Decimal
+  stock       Int       @default(0)
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  authorId    Int       @map("author_id")
+  author      Author    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  genres      Genre[]
+
+  @@map("books")
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
+}
+```
+
+The existing Author and Book fields were retained. Day 3 added the relationship fields, the Book foreign-key scalar field, and the Genre model.
+
+### 3. Understanding the Author–Book one-to-many relationship
+
+One Author can have many Books. Each Book in this implementation must belong to one Author.
+
+The relationship is represented on both sides:
+
+```prisma
+model Author {
+  // existing scalar fields
+  books Book[]
+}
+
+model Book {
+  // existing scalar fields
+  authorId Int    @map("author_id")
+  author   Author @relation(fields: [authorId], references: [id], onDelete: Restrict)
+}
+```
+
+The relationship is one-to-many from Author to Book:
+
+- One Author can be related to several Book records.
+- Each Book has one Author.
+- The foreign key is stored on the many side, in the Book table.
+
+#### 3.1 Scalar field versus relation field
+
+These two Book fields have different jobs:
+
+| Prisma field | Kind | Purpose |
+| --- | --- | --- |
+| `authorId Int` | Scalar field | Stores the Author ID in the Book record. |
+| `author Author` | Relation field | Allows Prisma Client to work with the related Author record. |
+
+The scalar field `authorId` is mapped to the physical PostgreSQL column `author_id`.
+
+The relation field `author` is part of Prisma's model and client API. It is not an additional physical column in the `books` table.
+
+On the Author side, `books Book[]` is also a relation field. It represents the collection of related books and does not create a separate column in the Author table.
+
+#### 3.2 Understanding the @relation attribute
+
+```prisma
+author Author @relation(
+  fields: [authorId],
+  references: [id],
+  onDelete: Restrict
+)
+```
+
+- `fields: [authorId]` identifies the scalar field that stores the foreign key.
+- `references: [id]` identifies the primary-key field in Author that the foreign key references.
+- `onDelete: Restrict` specifies what should happen if someone attempts to delete an Author that still has related Books.
+
+The physical relationship is:
+
+```text
+Author.id  (primary key)
+    ^
+    |
+books.author_id  (foreign key)
+```
+
+The database foreign key prevents a Book from referring to an Author ID that does not exist.
+
+### 4. Choosing the Author–Book deletion rule
+
+The final relationship uses:
+
+```prisma
+onDelete: Restrict
+```
+
+This was chosen because a Book should not silently lose its required Author relationship when that Author is deleted.
+
+With `Restrict`, PostgreSQL prevents deletion of an Author while Books still reference that Author. The related Books must first be reassigned or otherwise dealt with before the Author can be deleted.
+
+Other referential actions considered:
+
+- `Cascade`: deleting the Author would also delete the related Books. This was not selected because deleting an author should not automatically erase the books.
+- `SetNull`: deleting the Author would set the Book foreign key to NULL. This requires the foreign-key field and relation to be optional. It was used temporarily during the migration and data-backfill process, but it is not the final relationship.
+- `Restrict`: prevents deletion while related Books exist. This is the final choice and preserves the required Author relationship.
+
+### 5. Implementing the Book–Genre many-to-many relationship
+
+A Book can have several Genres, and a Genre can be associated with several Books.
+
+The relationship is declared on both models:
+
+```prisma
+model Book {
+  // other fields
+  genres Genre[]
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
+}
+```
+
+Both sides use list relation fields. Neither model needs a manually declared foreign-key scalar field for this implicit many-to-many relationship.
+
+Prisma Migrate creates a separate join table in PostgreSQL. In this project, its generated name is:
+
+`_BookToGenre`
+
+The join table connects Book IDs to Genre IDs. It contains:
+
+- Column `A`: references `books.id`.
+- Column `B`: references `Genre.id`.
+- A composite primary key on `(A, B)`, which prevents the same Book–Genre pair from being inserted twice.
+- An index on `B`, supporting lookups from the Genre side.
+
+Each row represents one association between one Book and one Genre. A Book associated with two Genres has two join-table rows. The same Genre can appear in rows for different Books.
+
+The join table stores the relationship; it does not duplicate the Book or Genre records.
+
+### 6. Migration history and the required foreign key
+
+Adding a required `authorId` column immediately was not possible because two Book records already existed. PostgreSQL could not populate a new NOT NULL foreign-key column for those existing rows automatically.
+
+The first create-only migration attempt therefore exposed an existing-data problem. An attempted migration failed with PostgreSQL error 23502 because existing rows could not satisfy the NOT NULL requirement.
+
+The failed migration was inspected. The database checks confirmed that the attempted changes had not created the new relationship objects. The failed migration was then marked rolled back using:
+
+```powershell
+npx prisma migrate resolve --rolled-back "20261215161940_add_author_book_genre_relations"
+```
+
+To preserve the existing books, the relationship was introduced in stages:
+
+1. Add the `author_id` column as nullable and create the Author foreign key with `SetNull`.
+2. Create the Genre table and the implicit `_BookToGenre` join table, including their foreign keys and indexes.
+3. Apply the migration successfully.
+4. Assign the two existing Books to the existing Author record.
+5. Change the Prisma schema so `authorId` and `author` are required and the deletion rule is `Restrict`.
+6. Create and apply a second migration to make `author_id` NOT NULL and replace the foreign-key deletion rule.
+
+The two migration directories are:
+
+- `20261215161940_add_author_book_genre_relations`
+- `20261215164344_require_book_author`
+
+The second migration's important SQL was:
+
+```sql
+ALTER TABLE "books" DROP CONSTRAINT "books_author_id_fkey";
+
+ALTER TABLE "books"
+ALTER COLUMN "author_id" SET NOT NULL;
+
+ALTER TABLE "books"
+ADD CONSTRAINT "books_author_id_fkey"
+FOREIGN KEY ("author_id") REFERENCES "Author"("id")
+ON DELETE RESTRICT ON UPDATE CASCADE;
+```
+
+This staged approach allowed the existing data to be preserved while the final schema still required every Book to have an Author.
+
+### 7. Final relationship SQL structure
+
+The relevant physical database objects are:
+
+| Database object | Purpose |
+| --- | --- |
+| `Author.id` | Primary key on Author. |
+| `books.author_id` | Required foreign key referencing `Author.id`. |
+| `Genre.id` | Primary key on Genre. |
+| `_BookToGenre.A` | Foreign key referencing `books.id`. |
+| `_BookToGenre.B` | Foreign key referencing `Genre.id`. |
+
+The final deletion behaviour verified in PostgreSQL was:
+
+- `books.author_id -> Author.id`: RESTRICT.
+- `_BookToGenre.A -> books.id`: CASCADE.
+- `_BookToGenre.B -> Genre.id`: CASCADE.
+
+The two CASCADE rules on the join table remove association rows when a related Book or Genre is deleted. They do not mean that deleting a Book deletes its Genre, or deleting a Genre deletes its Books.
+
+### 8. Assigning the existing Books to an Author
+
+The existing Author record was:
+
+| ID | Name | Email |
+| ---: | --- | --- |
+| 1 | Ada Lovelace | ada.lovelace@example.com |
+
+The two existing Books were assigned to Author ID 1 using:
+
+`scripts/assign-books-to-author.js`
+
+The script finds the Author, updates Books whose `authorId` is still NULL, retrieves the Books with their related Author, and disconnects Prisma Client when finished.
+
+Successful result:
+
+```text
+Assigned 2 book(s) to Ada Lovelace.
+
+Books and their authors:
+ID 1  Clean Code                 authorId 1  author Ada Lovelace
+ID 2  The Pragmatic Programmer   authorId 1  author Ada Lovelace
+```
+
+After the backfill, the required-field migration was applied successfully.
+
+### 9. Creating and relating Genre records
+
+Three Genre records were created through Prisma Studio:
+
+| Genre ID | Genre name |
+| ---: | --- |
+| 1 | Programming |
+| 2 | Software Engineering |
+| 3 | Personal Development |
+
+The final Book–Genre associations in `_BookToGenre` were:
+
+| A (Book ID) | B (Genre ID) | Relationship |
+| ---: | ---: | --- |
+| 1 | 1 | Clean Code → Programming |
+| 1 | 2 | Clean Code → Software Engineering |
+| 2 | 1 | The Pragmatic Programmer → Programming |
+| 2 | 3 | The Pragmatic Programmer → Personal Development |
+
+Programming is associated with both Books. This demonstrates the many-to-many relationship: one Genre can relate to multiple Books, while each Book can also relate to multiple Genres.
+
+### 10. Verifying relationships with Prisma Client
+
+The Author–Book relationship was verified using:
+
+`scripts/check-book-authors.js`
+
+The important query is:
+
+```javascript
+const books = await prisma.book.findMany({
+  orderBy: { id: "asc" },
+  include: {
+    author: true
+  }
+});
+```
+
+The `include: { author: true }` option tells Prisma Client to return each Book together with its related Author.
+
+The Book–Genre relationship was verified using:
+
+`scripts/check-book-genres.js`
+
+The important query is:
+
+```javascript
+const books = await prisma.book.findMany({
+  orderBy: { id: "asc" },
+  include: {
+    genres: true
+  }
+});
+```
+
+The `include: { genres: true }` option tells Prisma Client to return each Book together with its related Genre records.
+
+The scripts use `try/catch/finally` so errors are reported and Prisma Client is disconnected in the `finally` block.
+
+Successful Genre verification:
+
+```text
+Books and their related genres:
+1  Clean Code                 Programming, Software Engineering
+2  The Pragmatic Programmer   Programming, Personal Development
+```
+
+### 11. Understanding Prisma Studio and the generated join table
+
+Prisma Studio was used to inspect the models and create the Genre records and associations.
+
+The implicit many-to-many relationship is represented physically by `_BookToGenre`. It may be easier to understand the underlying mapping by inspecting this join table directly rather than expecting a separate foreign-key column on Book or Genre.
+
+The relation fields `author`, `books`, and `genres` are Prisma-level navigation fields. They are not additional scalar columns in the corresponding model tables. The scalar field `authorId`, by contrast, maps to the physical `author_id` column.
+
+Prisma Client can retrieve related records through `include`, even though the relation fields themselves are not physical columns.
+
+### 12. Prisma Studio versus Prisma Client
+
+This exercise showed two complementary ways to work with the data:
+
+- Prisma Studio provides a graphical interface for inspecting and editing records and relationships.
+- Prisma Client provides the programmatic interface used by application code.
+
+Studio helped create and inspect the Genre records and join-table associations. The verification scripts then queried those relationships through Prisma Client and printed the related records.
+
+### 13. What I learned
+
+- A one-to-many relationship is represented by a foreign key on the many side.
+- In this example, `books.author_id` stores the Author ID.
+- A scalar field such as `authorId` stores a database value; a relation field such as `author` lets Prisma Client navigate to the related record.
+- The inverse relation field `Author.books` represents the collection of related Books and does not create another foreign key.
+- An implicit many-to-many relation can be declared with list relation fields on both models.
+- Prisma creates and manages the implicit join table, which in this project is `_BookToGenre`.
+- The join table's A and B columns connect Book and Genre IDs.
+- `include` allows Prisma Client to return related records.
+- Referential actions determine what the database does when a referenced record is deleted.
+- A migration that adds a required foreign key to a table with existing rows may need a staged data migration.
+- Prisma Studio, Prisma Client, migration SQL, and PostgreSQL metadata provide complementary ways to inspect and verify relationships.
+
+### 14. One thing that surprised me or went wrong
+
+The main challenge was adding a required Author foreign key after Book records already existed. PostgreSQL rejected the first attempt because the existing rows had no value for the new NOT NULL column.
+
+The failed migration had to be inspected and safely marked as rolled back. The relationship was then introduced with a nullable foreign key, the existing Books were assigned to Ada Lovelace, and a second migration made the foreign key required and changed the deletion rule to `Restrict`.
+
+Another point that initially caused confusion was the implicit many-to-many join table. The Book–Genre relationship is not stored as a Genre ID column in Book or a Book ID column in Genre. Prisma created the separate `_BookToGenre` table to store each association.
+
+The relation fields visible in the Prisma schema are not all physical database columns. Understanding the difference between relation fields, scalar foreign-key fields, and join-table rows made the database structure much clearer.
+
+### 15. Day 3 outcome
+
+Day 3 successfully implemented and verified:
+
+- A required one-to-many Author–Book relationship.
+- A many-to-many Book–Genre relationship using Prisma's implicit join table.
+- A required `books.author_id` foreign key with `ON DELETE RESTRICT`.
+- Cascading foreign keys from the implicit join table to Book and Genre.
+- Existing Book records assigned to Ada Lovelace.
+- Three Genre records and four Book–Genre associations.
+- Prisma Client scripts that retrieve and display related Authors and Genres.
+
+The final schema was validated, both migrations were applied successfully, and the database was confirmed to be in sync with the schema.
+
+---
+
+**End of Day 3 notes**
