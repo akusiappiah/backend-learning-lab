@@ -63,7 +63,11 @@ backend-learning-lab/
     │   ├── schema.prisma
     │   └── migrations/
     └── scripts/
-        └── author.js
+        ├── author.js
+        ├── assign-books-to-author.js
+        ├── check-book-authors.js
+        ├── check-book-genres.js
+        └── check-updated-at.js
 ```
 
 Generated Prisma Client files and local environment files are not committed.
@@ -258,7 +262,7 @@ The API uses the local `products_api` database during development.
 
 ## Running the Prisma Practice Project
 
-The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. The Day 1 and Day 2 exercises use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database.
+The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. Days 1–3 use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database.
 
 1. Navigate to the Prisma project:
 
@@ -309,6 +313,38 @@ npx tsx ./scripts/check-updated-at.js
 ```
 
 The script demonstrated how Prisma Client updates the timestamp when a record is modified. See the Prisma Learning Notes for the detailed Day 2 exercise and findings.
+
+### Day 3 - Prisma Relations
+
+Day 3 introduced relational modelling with Prisma. The existing `Author` and `Book` models were connected through a one-to-many relationship: one author can have multiple books, while each book references one author through the `authorId` scalar field mapped to the PostgreSQL `author_id` foreign-key column.
+
+A `Genre` model was added and connected to `Book` through an implicit many-to-many relationship. Prisma manages the underlying `_BookToGenre` join table, which stores the links between book and genre records.
+
+The exercise covered:
+
+- The difference between scalar fields (including foreign-key fields) and Prisma relation fields.
+- One-to-many and many-to-many relationships.
+- The `@relation` attribute, including `fields`, `references`, and referential actions.
+- Choosing `onDelete: Restrict` for the required Author–Book relationship so an author cannot be deleted while books still reference that author.
+- Prisma's implicit many-to-many join table and its foreign keys.
+- Using Prisma Client's `include` and nested `select` options to retrieve related records.
+- Inspecting the generated tables, foreign keys, and join-table mappings in PostgreSQL and Prisma Studio.
+
+The existing books were assigned to the existing author before the `authorId` field was made required. The migration sequence first introduced the nullable foreign key, populated the existing records, and then applied a second migration to enforce the NOT NULL constraint and `Restrict` delete behaviour.
+
+Day 3 scripts:
+
+```bash
+npx tsx ./scripts/assign-books-to-author.js
+npx tsx ./scripts/check-book-authors.js
+npx tsx ./scripts/check-book-genres.js
+```
+
+- `assign-books-to-author.js` backfills books that have a null `authorId` by assigning them to Author ID 1, then displays the books and their authors. This was a one-time migration-support exercise; it is not required for normal application operation once all books have an author.
+- `check-book-authors.js` retrieves books with their related authors to verify the one-to-many relationship.
+- `check-book-genres.js` retrieves books with their related genres to verify the many-to-many relationship.
+
+See [Prisma Learning Notes](prisma-practice/PRISMA-NOTES.md) for the detailed Day 3 schema, migration history, SQL inspection, relationship mappings, and exercise results.
 
 ## Learning Notes
 
