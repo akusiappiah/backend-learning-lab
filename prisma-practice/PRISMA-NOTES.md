@@ -1142,3 +1142,212 @@ The final database check confirmed that only the two original Books remained:
 No temporary Day 4 Books remained, and the original records were preserved.
 
 **End of Day 4 notes**
+
+# Day 5 – Prisma Querying
+
+============================
+
+## 1. Objective
+
+Day 5 focused on retrieving, filtering, sorting, grouping and summarising records using Prisma Client.
+
+The practical exercises used the existing Book and Author models and records. No database schema changes or modifications to the original records were required.
+
+## 2. Selecting Specific Fields with `select`
+
+The `select` option allows Prisma to return only the fields required from a record.
+
+The exercise retrieved the following fields from each book:
+
+- `id`
+- `title`
+- `price`
+
+Other fields were excluded from the returned objects.
+
+**Key lesson:** Use `select` when an application needs only specific fields rather than the complete record.
+
+## 3. Retrieving Related Records with `include`
+
+The `include` option was used to retrieve books together with their related authors.
+
+The query used:
+
+```javascript
+include: {
+  author: true,
+}
+```
+
+The results showed both books and their related author, Ada Lovelace.
+
+**Key lesson:** `include` retrieves related records alongside the normal scalar fields of the queried model.
+
+## 4. Filtering Records
+
+Several Prisma filtering operators were practised.
+
+### Numerical comparison operators
+
+| Operator | Meaning                  |
+| -------- | ------------------------ |
+| `gt`     | Greater than             |
+| `gte`    | Greater than or equal to |
+| `lt`     | Less than                |
+| `lte`    | Less than or equal to    |
+
+An inclusive price range was tested using `gte: 30` and `lte: 40`. Clean Code, priced at 35.99, matched the conditions.
+
+### Combining conditions
+
+- `AND`: All specified conditions must be satisfied.
+- `OR`: At least one specified condition must be satisfied.
+- `NOT`: Excludes records that satisfy the specified condition.
+
+The exercises tested combinations of price and stock conditions.
+
+### Text filtering
+
+The following operators were practised:
+
+- `contains`: Finds text within a field.
+- `startsWith`: Finds values beginning with specified text.
+- `endsWith`: Finds values ending with specified text.
+
+Case-insensitive text filtering was also demonstrated using:
+
+```javascript
+mode: "insensitive"
+```
+
+This allowed the search for `"code"` to match the title `"Clean Code"`.
+
+## 5. Sorting with `orderBy`
+
+The `orderBy` option was used to sort books by price in both directions:
+
+- `asc`: Ascending order.
+- `desc`: Descending order.
+
+Multiple-field sorting was also practised by sorting stock in descending order and price in ascending order.
+
+**Key lesson:** Prisma supports sorting by one or multiple fields.
+
+## 6. Pagination with `skip` and `take`
+
+Pagination was demonstrated by retrieving one book at a time.
+
+| Page        | `skip` | `take` |
+| ----------- | -----: | -----: |
+| First page  |      0 |      1 |
+| Second page |      1 |      1 |
+
+The queries used `orderBy: { id: "asc" }` to maintain a consistent order.
+
+**Key lesson:**
+
+- `skip` specifies how many records to skip.
+- `take` specifies how many records to retrieve.
+
+## 7. Counting Records with `count()`
+
+The `count()` method was used in two ways:
+
+1. Count all books in the database.
+2. Count books with stock greater than 5.
+
+Both queries returned 2.
+
+**Key lesson:** `count()` returns a numerical count rather than an array of records.
+
+## 8. Calculations with `aggregate()`
+
+The `aggregate()` method was used to calculate summary statistics across all books.
+
+The exercise demonstrated:
+
+- `_count`: Count records.
+- `_avg`: Calculate average values.
+- `_sum`: Calculate totals.
+- `_min`: Find the minimum value.
+- `_max`: Find the maximum value.
+
+### Verified results
+
+| Calculation     | Result |
+| --------------- | -----: |
+| Number of books |      2 |
+| Average price   | 39.245 |
+| Average stock   |    8.5 |
+| Total stock     |     17 |
+| Minimum price   |  35.99 |
+| Maximum price   |  42.50 |
+
+**Key lesson:** `aggregate()` calculates summary values across the matching records.
+
+## 9. Grouping Records with `groupBy()`
+
+The `groupBy()` method was used to group books by `authorId`.
+
+The query calculated:
+
+- Number of books per author.
+- Average book price per author.
+- Total stock per author.
+
+The result showed one group:
+
+| Author ID | Book count | Average price | Total stock |
+| --------- | ---------: | ------------: | ----------: |
+| 1         |          2 |        39.245 |          17 |
+
+Both books currently belong to Author ID 1, so only one group was returned.
+
+**Key lesson:** `groupBy()` produces separate summaries for each group, unlike `aggregate()`, which produces an overall summary.
+
+## 10. Practical Implementation
+
+All exercises were implemented in:
+
+`prisma-practice/scripts/queries.js`
+
+The script uses the existing Prisma Client and PostgreSQL adapter configuration.
+
+To run the exercises:
+
+```bash
+npx tsx ./scripts/queries.js
+```
+
+## 11. Testing and Verification
+
+The Day 5 script executed successfully without errors.
+
+The output confirmed that:
+
+- Selected fields were returned correctly.
+- Related authors were retrieved successfully.
+- Numerical and text filters returned the expected records.
+- Ascending and descending sorting worked correctly.
+- Pagination returned the correct records.
+- Counting and aggregate calculations produced the expected results.
+- Grouping by author produced the expected summary.
+
+All exercises were read-only. The original two book records remained unchanged.
+
+## 12. Key Learning Points
+
+Day 5 demonstrated how Prisma Client can retrieve and analyse database records without writing raw SQL.
+
+The most important distinction learned was:
+
+- `select` controls which fields are returned.
+- `include` retrieves related records.
+- `where` filters records.
+- `orderBy` sorts records.
+- `skip` and `take` implement pagination.
+- `count()` counts matching records.
+- `aggregate()` calculates overall summaries.
+- `groupBy()` calculates summaries for separate groups.
+
+**End of Day 5 notes**
