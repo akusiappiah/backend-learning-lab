@@ -262,7 +262,7 @@ The API uses the local `products_api` database during development.
 
 ## Running the Prisma Practice Project
 
-The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. Days 1–3 use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database.
+The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. Days 1–4 use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database.
 
 1. Navigate to the Prisma project:
 
@@ -351,5 +351,29 @@ See [Prisma Learning Notes](prisma-practice/PRISMA-NOTES.md) for the detailed Da
 - [Daily Learning Log](notes/daily-learning-log.md) records completed lessons.
 - [Mistakes and Lessons Learned](notes/mistakes-and-lessons.md) records errors, corrections and lessons learned.
 - [Prisma Learning Notes](prisma-practice/PRISMA-NOTES.md) records the Prisma exercises and their outcomes.
+
+### Day 4 - Prisma Client CRUD Operations
+
+Day 4 focused on performing Create, Read, Update, and Delete (CRUD) operations using Prisma Client.
+
+The exercise covered all ten required Prisma Client methods:
+
+- `create()` and `createMany()` to insert records.
+- `findUnique()`, `findFirst()`, and `findMany()` to retrieve records.
+- `update()` and `updateMany()` to modify records.
+- `upsert()` to update an existing record or create one if it does not exist.
+- `delete()` and `deleteMany()` to remove records.
+
+The practical exercise was implemented in `scripts/crud.js`. The script uses ISBN prefixes beginning with `DAY4-` to identify its test records. It cleans up previous Day 4 test records before running and removes the test records after the exercises.
+
+The assignment also required attempting to update a book that does not exist. This produced Prisma error code `P2025`, demonstrating how Prisma reports an operation that expects a matching record but cannot find one.
+
+The final verification confirmed that the original two books remained unchanged and that the Day 4 test records had been removed.
+
+To run the CRUD exercise:
+
+```bash
+npx tsx ./scripts/crud.js
+```
 
 This is a practical learning repository. Exercises and implementations will evolve as new backend development concepts are covered.
