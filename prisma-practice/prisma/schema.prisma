@@ -16,6 +16,7 @@ model Author {
   id    Int    @id @default(autoincrement())
   name  String
   email String @unique
+  books Book[]
 }
 
 model Book {
@@ -27,7 +28,16 @@ model Book {
   publishedAt DateTime? @map("published_at")
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
+  authorId    Int    @map("author_id")
+  author      Author @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  genres      Genre[]
 
   @@map("books")
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
 }
 
