@@ -521,7 +521,6 @@ The practical exercise demonstrated how Prisma schema definitions translate into
 
 **End of Day 2 notes**
 
-
 ---
 
 ## Day 3 - Prisma Relations: One-to-Many and Many-to-Many
@@ -605,9 +604,9 @@ The relationship is one-to-many from Author to Book:
 
 These two Book fields have different jobs:
 
-| Prisma field | Kind | Purpose |
-| --- | --- | --- |
-| `authorId Int` | Scalar field | Stores the Author ID in the Book record. |
+| Prisma field    | Kind           | Purpose                                                      |
+| --------------- | -------------- | ------------------------------------------------------------ |
+| `authorId Int`  | Scalar field   | Stores the Author ID in the Book record.                     |
 | `author Author` | Relation field | Allows Prisma Client to work with the related Author record. |
 
 The scalar field `authorId` is mapped to the physical PostgreSQL column `author_id`.
@@ -741,13 +740,13 @@ This staged approach allowed the existing data to be preserved while the final s
 
 The relevant physical database objects are:
 
-| Database object | Purpose |
-| --- | --- |
-| `Author.id` | Primary key on Author. |
+| Database object   | Purpose                                       |
+| ----------------- | --------------------------------------------- |
+| `Author.id`       | Primary key on Author.                        |
 | `books.author_id` | Required foreign key referencing `Author.id`. |
-| `Genre.id` | Primary key on Genre. |
-| `_BookToGenre.A` | Foreign key referencing `books.id`. |
-| `_BookToGenre.B` | Foreign key referencing `Genre.id`. |
+| `Genre.id`        | Primary key on Genre.                         |
+| `_BookToGenre.A`  | Foreign key referencing `books.id`.           |
+| `_BookToGenre.B`  | Foreign key referencing `Genre.id`.           |
 
 The final deletion behaviour verified in PostgreSQL was:
 
@@ -761,9 +760,9 @@ The two CASCADE rules on the join table remove association rows when a related B
 
 The existing Author record was:
 
-| ID | Name | Email |
-| ---: | --- | --- |
-| 1 | Ada Lovelace | ada.lovelace@example.com |
+|  ID | Name         | Email                    |
+| --: | ------------ | ------------------------ |
+|   1 | Ada Lovelace | ada.lovelace@example.com |
 
 The two existing Books were assigned to Author ID 1 using:
 
@@ -787,20 +786,20 @@ After the backfill, the required-field migration was applied successfully.
 
 Three Genre records were created through Prisma Studio:
 
-| Genre ID | Genre name |
-| ---: | --- |
-| 1 | Programming |
-| 2 | Software Engineering |
-| 3 | Personal Development |
+| Genre ID | Genre name           |
+| -------: | -------------------- |
+|        1 | Programming          |
+|        2 | Software Engineering |
+|        3 | Personal Development |
 
 The final Book–Genre associations in `_BookToGenre` were:
 
-| A (Book ID) | B (Genre ID) | Relationship |
-| ---: | ---: | --- |
-| 1 | 1 | Clean Code → Programming |
-| 1 | 2 | Clean Code → Software Engineering |
-| 2 | 1 | The Pragmatic Programmer → Programming |
-| 2 | 3 | The Pragmatic Programmer → Personal Development |
+| A (Book ID) | B (Genre ID) | Relationship                                    |
+| ----------: | -----------: | ----------------------------------------------- |
+|           1 |            1 | Clean Code → Programming                        |
+|           1 |            2 | Clean Code → Software Engineering               |
+|           2 |            1 | The Pragmatic Programmer → Programming          |
+|           2 |            3 | The Pragmatic Programmer → Personal Development |
 
 Programming is associated with both Books. This demonstrates the many-to-many relationship: one Genre can relate to multiple Books, while each Book can also relate to multiple Genres.
 
@@ -816,8 +815,8 @@ The important query is:
 const books = await prisma.book.findMany({
   orderBy: { id: "asc" },
   include: {
-    author: true
-  }
+    author: true,
+  },
 });
 ```
 
@@ -833,8 +832,8 @@ The important query is:
 const books = await prisma.book.findMany({
   orderBy: { id: "asc" },
   include: {
-    genres: true
-  }
+    genres: true,
+  },
 });
 ```
 
@@ -910,3 +909,236 @@ The final schema was validated, both migrations were applied successfully, and t
 ---
 
 **End of Day 3 notes**
+
+---
+
+# Day 4 — Prisma Client CRUD Operations
+
+## 1. Learning objectives
+
+The goal of Day 4 was to understand how Prisma Client performs Create, Read, Update and Delete (CRUD) operations against the PostgreSQL database.
+
+The assignment required implementing each of these Prisma Client methods at least once in `scripts/crud.js`:
+
+- `create()`
+- `createMany()`
+- `findUnique()`
+- `findFirst()`
+- `findMany()`
+- `update()`
+- `updateMany()`
+- `upsert()`
+- `delete()`
+- `deleteMany()`
+
+The exercise also required attempting to update a Book record that does not exist and documenting the resulting error.
+
+## 2. Prisma Client setup
+
+The script uses the generated Prisma Client and PostgreSQL driver adapter configured for this project.
+
+```js
+import { PrismaClient } from "../generated/prisma/client.ts";
+import { PrismaPg } from "@prisma/adapter-pg";
+import "dotenv/config";
+
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL,
+});
+
+const prisma = new PrismaClient({ adapter });
+```
+
+The operations are placed inside an asynchronous `main()` function. The client is disconnected in the `finally` block to close the database connection after execution.
+
+## 3. CRUD methods practised
+
+| Method         | Purpose                                                        | Observed result                                                         |
+| -------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `create()`     | Creates one Book record.                                       | Returned the newly created Book.                                        |
+| `createMany()` | Creates multiple Book records in one operation.                | Returned `{ count: 2 }`.                                                |
+| `findUnique()` | Finds a record using a unique field.                           | Returned the matching Book; returned `null` when ID 3 had been deleted. |
+| `findFirst()`  | Returns the first record matching a condition.                 | Returned a Book with stock greater than 5.                              |
+| `findMany()`   | Returns all records matching a condition.                      | Returned all Books with stock greater than 5.                           |
+| `update()`     | Updates one record identified by a unique field.               | Returned the updated Book.                                              |
+| `updateMany()` | Updates all records matching a condition.                      | Returned `{ count: 2 }`.                                                |
+| `upsert()`     | Updates an existing record or creates it if it does not exist. | Updated the existing test Book rather than creating another one.        |
+| `delete()`     | Deletes one record identified by a unique field.               | Returned the deleted Book.                                              |
+| `deleteMany()` | Deletes all records matching a condition.                      | Returned `{ count: 2 }`.                                                |
+
+## 4. Important differences observed
+
+### `findUnique()` versus `update()`
+
+When `findUnique()` cannot find a matching record, Prisma returns `null`. This is a normal query result and does not throw an error.
+
+An `update()` operation is different. Prisma expects the target record to exist. If it does not, the operation fails with a known request error.
+
+### `update()` versus `updateMany()`
+
+- `update()` targets one record using a unique field and returns the updated record.
+- `updateMany()` can affect several records and returns a count of affected rows.
+
+### `delete()` versus `deleteMany()`
+
+- `delete()` removes one record and returns the deleted record.
+- `deleteMany()` removes all records matching the supplied filter and returns the number deleted.
+
+### `upsert()`
+
+`upsert()` combines update and create behaviour:
+
+- If the record exists, Prisma executes the `update` branch.
+- If the record does not exist, Prisma executes the `create` branch.
+
+In our exercise, the Book with ISBN `DAY4-CREATE-001` already existed, so the update branch was executed.
+
+## 5. Filters and test data
+
+We used Prisma's `where` conditions to target records.
+
+For example:
+
+```js
+where: {
+  stock: {
+    gt: 5,
+  },
+}
+```
+
+The `gt` operator means _greater than_. Therefore, the query returned Books whose stock quantity was greater than 5.
+
+For the multiple-record update and deletion exercises, we used ISBN values beginning with `DAY4-MANY-` to identify only the test records.
+
+This kept the exercises separate from the original Books in the database.
+
+## 6. Unique constraint error: P2002
+
+During the `create()` exercise, rerunning the same creation operation produced a unique constraint error because the ISBN `DAY4-CREATE-001` had already been inserted.
+
+Prisma reported error code `P2002`.
+
+This demonstrated that the database's unique constraint on the Book ISBN field is enforced when using Prisma Client.
+
+It also highlighted an important practical point: a script that creates records with fixed unique values cannot be rerun unchanged unless it accounts for existing records.
+
+## 7. Sequence gaps
+
+The records created through `createMany()` received IDs 5 and 6, even though ID 4 had not been used by a successfully created Book.
+
+This happened because PostgreSQL sequences can advance when an insert attempt fails. Sequence values are not automatically reused.
+
+Consequently, gaps in auto-incrementing IDs are normal and do not indicate missing or corrupted records.
+
+## 8. Missing-record update exercise: P2025
+
+The assignment required attempting to update a Book that did not exist.
+
+We used:
+
+```js
+const missingBookUpdate = await prisma.book.update({
+  where: {
+    id: 9999,
+  },
+  data: {
+    stock: 10,
+  },
+});
+```
+
+The database had no Book with ID `9999`.
+
+Prisma returned the following error:
+
+```text
+PrismaClientKnownRequestError
+
+An operation failed because it depends on one or more records
+that were required but not found. No record was found for an update.
+
+code: 'P2025'
+
+meta: {
+  modelName: 'Book',
+  operation: 'an update'
+}
+
+clientVersion: '7.10.1'
+```
+
+**Meaning of P2025:** Prisma could not complete the operation because a required record was not found.
+
+This is different from `findUnique()`, which simply returns `null` when no matching record exists.
+
+## 9. One thing that surprised me or went wrong
+
+A few things did not behave exactly as I initially expected:
+
+1. **Duplicate ISBN when rerunning `create()`:** I initially expected the script to run again without problems. However, because the ISBN was unique and the first execution had already inserted the Book, the next execution produced P2002. This helped me understand that scripts which insert records with fixed unique values need a cleanup or duplicate-handling strategy.
+
+2. **Unexpected gaps in Book IDs:** The two records created through `createMany()` received IDs 5 and 6, even though there was no Book with ID 4. I learned that PostgreSQL sequences can advance even when an insert attempt fails, and that auto-incrementing IDs are not guaranteed to be consecutive.
+
+3. **Different behaviour when a record is missing:** I was initially comparing `findUnique()` and `update()` as if they would behave similarly. Instead, `findUnique()` returned `null`, while `update()` threw P2025 because the requested record did not exist. This clarified the difference between a read operation and an update operation that requires an existing record.
+
+4. **An earlier operation stopped the rest of the script:** After deleting the test Book with ID 3, I ran the script while the `update()` operation targeting ID 3 was still active. The update failed with P2025, so execution stopped before reaching the later `deleteMany()` operation. I learned that an unhandled error in an asynchronous sequence prevents subsequent statements from running.
+
+These experiences taught me to pay attention to the state of the database, the order of operations in a script, and how Prisma reports different failure conditions.
+
+## 10. Database cleanup and final state
+
+The temporary Day 4 test records were removed using `delete()` and `deleteMany()`.
+
+After cleanup, the original two Books remained:
+
+|  ID | Title                    | ISBN          | Price | Stock |
+| --: | ------------------------ | ------------- | ----: | ----: |
+|   1 | Clean Code               | 9780132350884 | 35.99 |    11 |
+|   2 | The Pragmatic Programmer | 9780135957059 | 42.50 |     6 |
+
+The original Author and Genre relationships were preserved.
+
+## 11. Day 4 completion notes
+
+The practical exercises demonstrated all ten required Prisma Client CRUD methods and the behaviour of Prisma when a requested record does not exist.
+
+Key lessons:
+
+1. Prisma Client methods provide a structured way to interact with database records without writing SQL for ordinary CRUD operations.
+2. Unique constraints are still enforced by the underlying database.
+3. `findUnique()` returns `null` when no record matches, whereas `update()` throws P2025 when its target does not exist.
+4. Bulk operations such as `createMany()`, `updateMany()` and `deleteMany()` return a count rather than individual records.
+5. `upsert()` handles both the update and create cases.
+6. PostgreSQL sequence gaps are normal.
+7. Temporary test records should be clearly identifiable and cleaned up after practical exercises.
+
+**Implementation status:** All ten required Prisma Client CRUD methods have now been consolidated into `scripts/crud.js` and successfully executed in one run. The script uses identifiable `DAY4-` test records, handles the expected P2025 error, and cleans up its temporary records.
+
+### Final consolidated script verification
+
+The final script was executed using:
+
+```powershell
+npx tsx .\scripts\crud.js
+```
+
+All ten required methods executed successfully:
+
+- `create()` and `createMany()` created the test Books.
+- `findUnique()`, `findFirst()` and `findMany()` retrieved matching records.
+- `update()`, `updateMany()` and `upsert()` updated the test records.
+- `delete()` and `deleteMany()` removed the test records.
+
+The missing-record update produced the expected P2025 error. The error was caught, allowing the script to continue.
+
+The final database check confirmed that only the two original Books remained:
+
+|  ID | Title                    | Price | Stock |
+| --: | ------------------------ | ----: | ----: |
+|   1 | Clean Code               | 35.99 |    11 |
+|   2 | The Pragmatic Programmer | 42.50 |     6 |
+
+No temporary Day 4 Books remained, and the original records were preserved.
+
+**End of Day 4 notes**
