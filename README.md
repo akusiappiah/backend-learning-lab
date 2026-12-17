@@ -374,6 +374,6 @@ To run the CRUD exercise:
 
 ```bash
 npx tsx ./scripts/crud.js
+```
 
 This is a practical learning repository. Exercises and implementations will evolve as new backend development concepts are covered.
-```
