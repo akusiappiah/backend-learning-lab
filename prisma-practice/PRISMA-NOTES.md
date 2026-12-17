@@ -1217,7 +1217,7 @@ The following operators were practised:
 Case-insensitive text filtering was also demonstrated using:
 
 ```javascript
-mode: "Insensitive";
+mode: "insensitive"
 ```
 
 This allowed the search for `"code"` to match the title `"Clean Code"`.
