@@ -55,6 +55,7 @@ backend-learning-lab/
     └── scripts/
         ├── author.js
         ├── assign-books-to-author.js
+        ├── transactions.js
         ├── check-book-authors.js
         ├── check-book-genres.js
         ├── check-updated-at.js
@@ -254,7 +255,7 @@ The API uses the local `products_api` database during development.
 
 ## Running the Prisma Practice Project
 
-The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. Days 1–5 use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database.
+The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. Days 1–6 use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database.
 
 1. Navigate to the Prisma project:
 
@@ -391,5 +392,34 @@ To run the querying exercises:
 ```bash
 npx tsx ./scripts/queries.js
 ```
+
+### Day 6 - Prisma Nested Writes and Transactions
+
+Day 6 focused on writing related records and managing multiple database operations as a single transaction.
+
+The exercises covered:
+
+- Nested writes for creating related records in one Prisma operation.
+- The array form of `$transaction()` for executing independent operations together.
+- Interactive transactions using `$transaction(async (tx) => ...)` for operations involving application logic and conditional checks.
+- Using the transaction client (`tx`) to execute database operations within a transaction.
+- Rolling back all changes when an operation inside a transaction fails.
+
+The practical exercise was implemented in `scripts/transactions.js` through a `buyBooks(items)` function. The function checks the availability of every requested book before decrementing stock.
+
+Two tests demonstrated the transaction behaviour:
+
+- **Successful purchase:** Stock for Clean Code decreased from 11 to 9, while The Pragmatic Programmer decreased from 6 to 5.
+- **Failed purchase:** A request for more copies than were available raised an error. The transaction rolled back, leaving the stock unchanged at 9 and 5.
+
+The original stock quantities were subsequently restored to 11 and 6 using a separate test-restoration script.
+
+To run the transaction exercise:
+
+```bash
+npx tsx ./scripts/transactions.js
+```
+
+The exercise demonstrated how interactive transactions help maintain data consistency by ensuring that all database changes succeed together or are rolled back together.
 
 This is a practical learning repository. Exercises and implementations will evolve as new backend development concepts are covered.

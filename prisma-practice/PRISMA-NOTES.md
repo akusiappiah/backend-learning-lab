@@ -1217,7 +1217,7 @@ The following operators were practised:
 Case-insensitive text filtering was also demonstrated using:
 
 ```javascript
-mode: "insensitive"
+mode: "insensitive";
 ```
 
 This allowed the search for `"code"` to match the title `"Clean Code"`.
@@ -1351,3 +1351,189 @@ The most important distinction learned was:
 - `groupBy()` calculates summaries for separate groups.
 
 **End of Day 5 notes**
+
+---
+
+## Day 6 - Nested Writes and Transactions
+
+### 1. Learning objectives
+
+Day 6 focused on understanding how Prisma handles related writes and database transactions.
+
+The topics covered were:
+
+- Nested writes for creating or updating related records.
+- The `$transaction([...])` array form for executing independent database operations together.
+- Interactive transactions using `$transaction(async (tx) => { ... })`.
+- Using transactions to maintain data consistency when multiple operations depend on one another.
+
+### 2. Understanding Prisma transactions
+
+A transaction groups database operations into one unit of work.
+
+The main principle is:
+
+- If all operations succeed, the transaction is committed.
+- If an operation fails, the transaction is rolled back.
+
+This prevents a partially completed operation from leaving the database in an inconsistent state.
+
+For example, when processing a purchase involving multiple books, all stock reductions should succeed together. If one book does not have enough stock, none of the stock reductions should be saved.
+
+### 3. Types of Prisma transactions reviewed
+
+Three approaches were studied:
+
+| Approach                | Purpose                                                                   |
+| ----------------------- | ------------------------------------------------------------------------- |
+| Nested writes           | Create or update related records through a single Prisma operation.       |
+| `$transaction([...])`   | Execute independent Prisma operations as one transaction.                 |
+| Interactive transaction | Run application logic and database queries within a transaction callback. |
+
+The practical exercise used an interactive transaction because stock availability had to be checked before deciding whether to update each book.
+
+### 4. Implementing the buyBooks function
+
+The exercise was implemented in:
+
+`scripts/transactions.js`
+
+The function accepts an array of purchase items. Each item contains:
+
+- `bookId`: the ID of the book being purchased.
+- `quantity`: the number of copies requested.
+
+Example:
+
+```javascript
+[
+  { bookId: 1, quantity: 2 },
+  { bookId: 2, quantity: 1 },
+];
+```
+
+The `buyBooks(items)` function uses an interactive transaction:
+
+```javascript
+return prisma.$transaction(async (tx) => {
+  // Check stock availability.
+  // Reduce stock for each book.
+  // Return the purchase result.
+});
+```
+
+The transaction callback receives `tx`, which is the transaction-scoped Prisma Client used for database operations within that transaction.
+
+### 5. Stock validation and updates
+
+The function performs two main stages.
+
+**Stage 1: Check stock availability**
+
+For each requested book, the function retrieves the record using `tx.book.findUnique()`.
+
+It then checks:
+
+1. Whether the book exists.
+2. Whether the available stock is sufficient for the requested quantity.
+
+If a book does not exist or has insufficient stock, the function throws an error.
+
+**Stage 2: Reduce stock**
+
+Only after all requested books pass the stock checks does the function update their quantities.
+
+The update uses Prisma's atomic numeric decrement operation:
+
+```javascript
+data: {
+  stock: {
+    decrement: item.quantity,
+  },
+}
+```
+
+This reduces the existing stock by the requested quantity.
+
+### 6. Testing a successful purchase
+
+The first test requested:
+
+```javascript
+[
+  { bookId: 1, quantity: 2 },
+  { bookId: 2, quantity: 1 },
+];
+```
+
+The purchase completed successfully.
+
+| Book                     | Initial stock | Purchased | Stock after purchase |
+| ------------------------ | ------------: | --------: | -------------------: |
+| Clean Code               |            11 |         2 |                    9 |
+| The Pragmatic Programmer |             6 |         1 |                    5 |
+
+This confirmed that the transaction committed both stock updates successfully.
+
+### 7. Testing a failed purchase and rollback
+
+The second test requested:
+
+```javascript
+[
+  { bookId: 1, quantity: 2 },
+  { bookId: 2, quantity: 100 },
+];
+```
+
+The purchase failed because The Pragmatic Programmer had only 5 copies available, while 100 were requested.
+
+The function threw an insufficient-stock error.
+
+After the failed transaction, the stock remained:
+
+| Book                     | Stock before failed purchase | Stock after failed purchase |
+| ------------------------ | ---------------------------: | --------------------------: |
+| Clean Code               |                            9 |                           9 |
+| The Pragmatic Programmer |                            5 |                           5 |
+
+This demonstrated that the transaction rolled back successfully. Even though the first book passed its stock check, no stock reduction from the failed purchase was saved.
+
+### 8. Database restoration after testing
+
+The successful purchase test temporarily reduced the original stock quantities.
+
+A separate script, `scripts/restore-test-stock.js`, was used to restore the original test data after verification.
+
+The final database stock was confirmed as:
+
+| Book                     | Restored stock |
+| ------------------------ | -------------: |
+| Clean Code               |             11 |
+| The Pragmatic Programmer |              6 |
+
+The restoration script was kept separate from `transactions.js` so that the transaction exercise remained focused on demonstrating purchase processing and rollback.
+
+### 9. One thing that surprised me or went wrong
+
+SonarQube flagged the sequential `await` operations inside the `for...of` loops with the warning:
+
+`Unexpected await inside a loop.`
+
+The sequential approach was retained for this exercise because each requested book needed to be checked in a predictable order, and the stock checks were completed before any updates began.
+
+This helped reinforce that a code-quality warning is not necessarily a runtime error. It is important to understand why a warning is raised and whether a suggested change is appropriate for the logic being implemented.
+
+### 10. Day 6 outcome
+
+Day 6 successfully demonstrated how Prisma interactive transactions can protect database consistency when an operation involves multiple dependent updates.
+
+The `buyBooks(items)` function was tested with both successful and unsuccessful purchases.
+
+The successful test committed the stock reductions, while the failed test demonstrated that Prisma rolled back the transaction and preserved the stock quantities from before the failed purchase.
+
+The original book stock was subsequently restored and verified.
+
+---
+
+**End of Day 6 notes**
