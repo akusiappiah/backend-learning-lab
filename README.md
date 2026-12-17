@@ -34,40 +34,32 @@ backend-learning-lab/
 │   ├── schema.sql
 │   ├── expressServer.js
 │   ├── routes/
-│   │   ├── products.js
-│   │   └── categories.js
 │   ├── practice/
-│   │   ├── hello.js
-│   │   ├── exercise2.js
-│   │   ├── exercise3.js
-│   │   ├── exercise4.js
-│   │   ├── asyncProducts.js
-│   │   ├── calculator.js
-│   │   ├── app.js
-│   │   ├── productApp.js
-│   │   ├── productService.js
-│   │   ├── taxApp.js
-│   │   ├── taxCalculator.js
-│   │   ├── server.js
-│   │   ├── testDb.js
-│   │   ├── testProducts.js
-│   │   └── validationDemo.js
 │   ├── package.json
 │   ├── package-lock.json
 │   └── Backend Learning Lab – Products API.postman_collection.json
 └── prisma-practice/
-    ├── .env.example
+    ├── .gitignore
     ├── package.json
+    ├── package-lock.json
+    ├── PRISMA-NOTES.md
     ├── prisma.config.ts
     ├── prisma/
     │   ├── schema.prisma
     │   └── migrations/
+    │       ├── 20261210211322_init/
+    │       ├── 20261215091947_add_book_model/
+    │       ├── 20261215161940_add_author_book_genre_relations/
+    │       ├── 20261215164344_require_book_author/
+    │       └── migration_lock.toml
     └── scripts/
         ├── author.js
         ├── assign-books-to-author.js
         ├── check-book-authors.js
         ├── check-book-genres.js
-        └── check-updated-at.js
+        ├── check-updated-at.js
+        ├── crud.js
+        └── queries.js
 ```
 
 Generated Prisma Client files and local environment files are not committed.
@@ -262,7 +254,7 @@ The API uses the local `products_api` database during development.
 
 ## Running the Prisma Practice Project
 
-The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. Days 1–4 use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database.
+The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. Days 1–5 use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database.
 
 1. Navigate to the Prisma project:
 
@@ -374,6 +366,30 @@ To run the CRUD exercise:
 
 ```bash
 npx tsx ./scripts/crud.js
+```
+
+### Day 5 - Prisma Querying
+
+Day 5 focused on retrieving, filtering, sorting, grouping and summarising records using Prisma Client.
+
+The exercises covered:
+
+- `select` and `include` for retrieving specific fields and related records.
+- Filtering using numerical comparison operators, logical conditions and text search.
+- Sorting results with `orderBy`.
+- Pagination using `skip` and `take`.
+- Counting records using `count()`.
+- Calculating summaries using `aggregate()`.
+- Grouping records and calculating group summaries using `groupBy()`.
+
+The practical exercises were implemented in `scripts/queries.js` and tested against the existing Books and Authors records.
+
+All queries executed successfully, and verification confirmed that the original database records remained unchanged.
+
+To run the querying exercises:
+
+```bash
+npx tsx ./scripts/queries.js
 ```
 
 This is a practical learning repository. Exercises and implementations will evolve as new backend development concepts are covered.
