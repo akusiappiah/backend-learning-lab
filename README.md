@@ -41,6 +41,8 @@ backend-learning-lab/
 └── prisma-practice/
     ├── .gitignore
     ├── package.json
+    ├── db.js
+    ├── expressServer.js
     ├── package-lock.json
     ├── PRISMA-NOTES.md
     ├── prisma.config.ts
@@ -421,5 +423,24 @@ npx tsx ./scripts/transactions.js
 ```
 
 The exercise demonstrated how interactive transactions help maintain data consistency by ensuring that all database changes succeed together or are rolled back together.
+
+### Day 7 - Prisma and Express Integration
+
+Day 7 integrated Prisma ORM with Express.js to build a REST API for managing books.
+
+The exercise covered:
+
+- Installing Express in the separate `prisma-practice` project.
+- Creating a reusable Prisma Client instance in `db.js` using the PostgreSQL driver adapter.
+- Implementing GET, POST and DELETE book endpoints in `expressServer.js`.
+- Retrieving books together with their related authors and genres.
+- Validating request data before database operations.
+- Handling Prisma errors centrally using Express error-handling middleware.
+- Mapping Prisma errors `P2002`, `P2003` and `P2025` to appropriate HTTP status codes.
+- Testing successful requests, invalid input, duplicate ISBNs, invalid foreign keys and missing records.
+
+The API tests confirmed that the original two books remained unchanged after the temporary test records were removed.
+
+See [Prisma Learning Notes](prisma-practice/PRISMA-NOTES.md) for the detailed Day 7 implementation, validation checks and test results.
 
 This is a practical learning repository. Exercises and implementations will evolve as new backend development concepts are covered.
