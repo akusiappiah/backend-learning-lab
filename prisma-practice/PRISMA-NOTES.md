@@ -1537,3 +1537,127 @@ The original book stock was subsequently restored and verified.
 ---
 
 **End of Day 6 notes**
+
+---
+
+# Day 7 – Prisma Error Handling and Express Integration
+
+## 1. Objective
+
+Day 7 focused on integrating Prisma ORM with Express.js to build a REST API for managing books.
+
+The exercise demonstrated how Prisma Client can be used inside Express route handlers, how incoming request data can be validated, and how database errors can be translated into appropriate HTTP responses.
+
+## 2. Connecting Prisma to Express
+
+Express was installed as a dependency in the `prisma-practice` project.
+
+A shared Prisma Client instance was configured in `db.js` using the PostgreSQL driver adapter.
+
+The file exports a reusable `prisma` instance, which is imported by `expressServer.js`.
+
+This separates database connection configuration from the Express application and avoids creating a new Prisma Client instance for every request.
+
+## 3. Express API implementation
+
+The application was implemented in `expressServer.js`.
+
+The API includes the following endpoints:
+
+| Method | Endpoint     | Purpose                                          |
+| ------ | ------------ | ------------------------------------------------ |
+| GET    | `/books`     | Retrieve all books, including authors and genres |
+| GET    | `/books/:id` | Retrieve one book by ID                          |
+| POST   | `/books`     | Create a new book                                |
+| DELETE | `/books/:id` | Delete a book by ID                              |
+
+The application also includes JSON request-body parsing middleware using `express.json()`.
+
+## 4. Request validation
+
+The POST endpoint validates incoming data before attempting to create a database record.
+
+The validation checks include:
+
+- A non-empty title and ISBN.
+- A valid, non-negative price.
+- A positive integer `authorId`.
+- A non-negative integer stock quantity when supplied.
+- A valid published date when supplied.
+
+Invalid input returns HTTP `400 Bad Request`.
+
+This demonstrates the importance of validating incoming data at the API layer rather than relying entirely on database constraints.
+
+## 5. Centralized Prisma error handling
+
+A centralized Express error-handling middleware was added after the application routes.
+
+It checks Prisma error codes and returns appropriate HTTP status codes.
+
+| Prisma error | Meaning                          | HTTP status     |
+| ------------ | -------------------------------- | --------------- |
+| `P2002`      | Unique constraint violation      | 409 Conflict    |
+| `P2003`      | Foreign-key constraint violation | 400 Bad Request |
+| `P2025`      | Required record not found        | 404 Not Found   |
+
+Unexpected errors return HTTP `500 Internal Server Error`.
+
+The middleware uses `next(error)` from route handlers to forward errors to one central location.
+
+## 6. Understanding missing records
+
+The exercise demonstrated two different ways Prisma reports missing records.
+
+- `findUnique()` returns `null` when no matching record exists. The GET endpoint checks for this and returns HTTP 404.
+- `delete()` throws Prisma error `P2025` when the requested record does not exist. The centralized error handler translates this into HTTP 404.
+
+This distinction is important when handling database operations that may or may not find a matching record.
+
+## 7. API testing
+
+The API was tested using PowerShell's `Invoke-RestMethod`.
+
+The tests covered:
+
+- Retrieving the welcome message.
+- Retrieving all books.
+- Retrieving an individual book.
+- Requesting a nonexistent book.
+- Supplying an invalid book ID.
+- Creating a book successfully.
+- Attempting to create another book with a duplicate ISBN.
+- Attempting to create a book with a nonexistent author ID.
+- Attempting to delete a nonexistent book.
+- Deleting a successfully created test book.
+
+The expected responses were confirmed, including the mappings for `P2002`, `P2003`, and `P2025`.
+
+Additional validation tests confirmed that negative prices, negative stock quantities and invalid published dates were rejected.
+
+A valid test book was subsequently created and deleted successfully.
+
+The final database check confirmed that the original two books remained:
+
+- Clean Code — stock 11.
+- The Pragmatic Programmer — stock 6.
+
+## 8. One thing that surprised me or went wrong
+
+During implementation, a duplicate `GET /books/:id` route was accidentally introduced.
+
+A route-count check using PowerShell's `Select-String` identified the duplicate. It was removed, and the file was checked again to confirm that only one matching route remained.
+
+This reinforced the importance of inspecting the complete application file and checking route definitions rather than assuming that successful server startup guarantees correct route organisation.
+
+## 9. Day 7 outcome
+
+Day 7 successfully demonstrated how to integrate Prisma 7 with Express.js and expose database operations through REST API endpoints.
+
+The exercise connected database operations, request validation, HTTP status codes and centralized error handling.
+
+It also reinforced the distinction between application-level validation and database-level constraints, and how Prisma errors can be translated into meaningful API responses.
+
+---
+
+**End of Day 7 notes**
