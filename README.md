@@ -257,7 +257,7 @@ The API uses the local `products_api` database during development.
 
 ## Running the Prisma Practice Project
 
-The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. Days 1–6 use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database.
+The Prisma exercises are kept in `prisma-practice`, separate from the existing Express API project. Days 1–8 use a dedicated PostgreSQL database named `prisma_practice`; they do not use or modify the `products_api` database. The Day 8 introspection exercise was performed separately against a copy of the `shop_practice` database.
 
 1. Navigate to the Prisma project:
 
@@ -442,5 +442,24 @@ The exercise covered:
 The API tests confirmed that the original two books remained unchanged after the temporary test records were removed.
 
 See [Prisma Learning Notes](prisma-practice/PRISMA-NOTES.md) for the detailed Day 7 implementation, validation checks and test results.
+
+### Day 8 - Prisma Migrations, Seeding and Introspection
+
+Day 8 focused on understanding Prisma Migrate workflows, creating a repeatable seed script, and introspecting an existing PostgreSQL database.
+
+The exercises covered:
+
+- Comparing `prisma migrate dev`, `prisma migrate deploy`, `prisma migrate reset` and `prisma migrate status`.
+- Configuring the Prisma 7 seed command in `prisma.config.ts`.
+- Writing an idempotent seed script using `upsert()` with unique fields.
+- Managing many-to-many book/genre relationships with `connect` and `set`.
+- Resetting the `prisma_practice` database, running the seed explicitly, and verifying seeded records and relationships.
+- Using `prisma db pull` to introspect a separate copy of the `shop_practice` database.
+- Reviewing the generated Prisma models and identifying database CHECK constraints that are not fully represented in the Prisma schema.
+- Studying how to baseline an existing database without corresponding Prisma migration history before adopting Prisma Migrate.
+
+The seed verification confirmed one author, two books and three genres. The introspection exercise generated the `categories` and `products` models. The scratch database was a copy of `shop_practice`, so the original SQL course database was not modified.
+
+See [Prisma Learning Notes](prisma-practice/PRISMA-NOTES.md) for the detailed Day 8 implementation, commands, observations and learning outcomes.
 
 This is a practical learning repository. Exercises and implementations will evolve as new backend development concepts are covered.
