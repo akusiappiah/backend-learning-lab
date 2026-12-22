@@ -456,7 +456,7 @@ The exercises covered:
 - Resetting the `prisma_practice` database, running the seed explicitly, and verifying seeded records and relationships.
 - Using `prisma db pull` to introspect a separate copy of the `shop_practice` database.
 - Reviewing the generated Prisma models and identifying database CHECK constraints that are not fully represented in the Prisma schema.
-- Studying the purpose and steps of baselining an existing database before managing it with Prisma Migrate.
+- Studying how to baseline an existing database without corresponding Prisma migration history before adopting Prisma Migrate.
 
 The seed verification confirmed one author, two books and three genres. The introspection exercise generated the `categories` and `products` models. The scratch database was a copy of `shop_practice`, so the original SQL course database was not modified.
 

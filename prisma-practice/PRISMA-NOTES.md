@@ -1674,7 +1674,7 @@ The objectives for Day 8 were to:
 - Understand what `prisma migrate reset` does.
 - Write a seed script that can be run again safely.
 - Use `prisma db pull` to introspect an existing database.
-- Understand why an existing database must be baselined before Prisma Migrate manages it.
+- Understand why an existing database without corresponding Prisma migration history needs to be baselined before Prisma Migrate manages future schema changes.
 
 ### 2. Migration commands compared
 
@@ -1836,7 +1836,7 @@ Baselining was reviewed as a Prisma migration concept but was not performed as p
 - In Prisma 7, the seed is configured in `prisma.config.ts` and must be run explicitly with `prisma db seed`.
 - `upsert()` with unique fields makes a seed safe to run again, and `set` makes relation lists exact.
 - `db pull` produces a schema that mirrors the database's naming, which then needs tidying with `@map` and `@@map`.
-- An introspected database must be baselined before Prisma Migrate can manage it.
+- An existing database without Prisma migration history needs to be baselined before Prisma Migrate can safely manage ongoing schema changes.
 
 ### 9. One thing that surprised me or went wrong
 
