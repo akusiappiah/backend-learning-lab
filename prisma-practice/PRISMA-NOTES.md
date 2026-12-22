@@ -1661,3 +1661,193 @@ It also reinforced the distinction between application-level validation and data
 ---
 
 **End of Day 7 notes**
+
+---
+
+## Day 8 - Migrations, Seeding, Introspection and Baselining
+
+### 1. Learning objectives
+
+The objectives for Day 8 were to:
+
+- Understand the difference between `prisma migrate dev` and `prisma migrate deploy`.
+- Understand what `prisma migrate reset` does.
+- Write a seed script that can be run again safely.
+- Use `prisma db pull` to introspect an existing database.
+- Understand why an existing database must be baselined before Prisma Migrate manages it.
+
+### 2. Migration commands compared
+
+| Command                 | Where it is used             | What it does                                                                                                  |
+| ----------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `prisma migrate dev`    | Development only             | Compares the schema with the migration history, creates a new migration if needed and applies it.             |
+| `prisma migrate deploy` | Production, CI, fresh clones | Applies migrations that already exist in `prisma/migrations`. It never creates new migrations or resets data. |
+| `prisma migrate reset`  | Development only             | Drops the database, recreates it and reapplies every migration. All data is lost.                             |
+| `prisma migrate status` | Anywhere                     | Reports whether the database matches the migration history.                                                   |
+| `prisma db pull`        | Existing databases           | Reads the database structure and writes matching models into `schema.prisma`.                                 |
+
+The current status of the practice database was checked with:
+
+```powershell
+npx prisma migrate status
+```
+
+```text
+4 migrations found in prisma/migrations
+
+Database schema is up to date!
+```
+
+### 3. Configuring the seed command
+
+In Prisma 7 the seed command is configured in `prisma.config.ts`, not in `package.json`:
+
+```ts
+migrations: {
+  path: "prisma/migrations",
+  seed: "tsx prisma/seed.js",
+},
+```
+
+`tsx` is used because the seed script imports the generated TypeScript client (`client.ts`), as in the earlier exercises.
+
+The seed is run with:
+
+```powershell
+npx prisma db seed
+```
+
+In Prisma 7, `migrate reset` and `migrate dev` no longer run the seed script automatically. Run `npx prisma db seed` explicitly whenever you want to populate the database.
+
+### 4. Writing a seed script that can be run again
+
+The seed script is `prisma/seed.js`. It recreates the known practice data:
+
+- Author: Ada Lovelace.
+- Genres: Programming, Software Engineering and Personal Development.
+- Books: Clean Code and The Pragmatic Programmer, with their author and genres.
+
+Every record is written with `upsert()` and found by a unique field (`email`, `name` or `isbn`). If the record exists, it is updated; if not, it is created. Running the seed twice therefore cannot cause a P2002 unique-constraint error or duplicate rows, which was the problem with rerunning `crud.js` on Day 4.
+
+The genre relationships use different operations in each branch:
+
+- `create` uses `connect` to attach the genres to a new book.
+- `update` uses `set`, which replaces the book's genres with exactly the listed ones. `connect` would only add genres, so a genre attached by hand in Prisma Studio would survive a reseed.
+
+The update branch also restores `stock`, `price` and `publishedAt`, so the seed returns the books to their known starting state after exercises like Day 6's `buyBooks()`.
+
+### 5. Resetting the database and reseeding
+
+```powershell
+npx prisma migrate reset
+npx prisma db seed
+npx tsx .\scripts\check-seed-counts.js
+```
+
+`scripts/check-seed-counts.js` counts the records in each model. After seeding, the counts were:
+
+| Model  | Count |
+| ------ | ----: |
+| Author |     1 |
+| Book   |     2 |
+| Genre  |     3 |
+
+`scripts/inspect-seed-data.js` prints every book with its author and genres, to confirm that the relationships were recreated as well as the rows.
+
+### 6. Introspecting shop_practice with db pull
+
+In a separate scratch folder (`prisma-introspection-practice/`, excluded from Git), a copy of the `shop_practice` database from the SQL course was introspected with:
+
+```powershell
+npx prisma db pull
+```
+
+Prisma generated these models:
+
+```prisma
+model categories {
+  category_id   Int        @id @default(autoincrement())
+  category_name String     @unique @db.VarChar(80)
+  description   String?
+  products      products[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations.
+model products {
+  product_id     Int        @id @default(autoincrement())
+  product_name   String     @db.VarChar(120)
+  category_id    Int
+  price          Decimal    @db.Decimal(10, 2)
+  stock_quantity Int        @default(0)
+  is_active      Boolean    @default(true)
+  created_at     DateTime   @default(now()) @db.Timestamp(6)
+  categories     categories @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_products_categories")
+}
+```
+
+Observations:
+
+- The model and field names copy the database exactly: lowercase, plural and snake_case. For Part 2 they should be renamed to `Category`/`Product` and camelCase fields, with `@@map` and `@map` keeping the real table and column names.
+- Native types such as `@db.VarChar(80)` and `@db.Decimal(10, 2)` were kept, unlike the `DECIMAL(65,30)` Prisma created on Day 2 for a plain `Decimal`.
+- The relation field was named `categories` after the table; on a product it should be the singular `category`.
+- The foreign key's real constraint name was kept with `map: "fk_products_categories"`.
+- Prisma warned about two PostgreSQL CHECK constraints: `chk_product_price` and `chk_stock_nonnegative`. These constraints remain in the database but are not fully represented in the generated Prisma schema. They must be considered carefully when creating future migrations so they are not accidentally lost.
+
+### 7. Baselining
+
+`db pull` only writes the Prisma schema. It does not create a Prisma migration history. An existing database without migration history may therefore be treated as unmanaged by Prisma Migrate.
+
+Baselining tells Prisma that the existing database structure is already the starting point, so it does not need to recreate those tables.
+
+The conceptual steps are:
+
+**1. Generate the initial migration SQL**
+
+From the Prisma project directory, generate SQL representing the current schema:
+
+```powershell
+npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script --output prisma/migrations/0_init/migration.sql
+```
+
+The `--output` option writes the generated SQL to the specified file and creates the required directory.
+
+**2. Review the generated SQL**
+
+Inspect `prisma/migrations/0_init/migration.sql` to understand the database structures represented by the initial migration.
+
+**3. Mark the migration as already applied**
+
+```powershell
+npx prisma migrate resolve --applied 0_init
+```
+
+This records the migration as applied in Prisma's migration history. It does not execute the SQL against the existing database.
+
+After baselining, subsequent database structure changes can be managed through Prisma Migrate.
+
+Baselining was reviewed as a Prisma migration concept but was not performed as part of this exercise. The scratch database was used only for introspection with `npx prisma db pull`.
+
+**Important:** This is a documentation correction only. Do not execute these baselining commands against either shop_practice or your scratch database.
+
+### 8. What I learned
+
+- `migrate dev` is for development; `migrate deploy` only applies existing migrations and is what a fresh clone or production uses.
+- `migrate reset` wipes all data, so a repeatable seed script is essential.
+- In Prisma 7, the seed is configured in `prisma.config.ts` and must be run explicitly with `prisma db seed`.
+- `upsert()` with unique fields makes a seed safe to run again, and `set` makes relation lists exact.
+- `db pull` produces a schema that mirrors the database's naming, which then needs tidying with `@map` and `@@map`.
+- An introspected database must be baselined before Prisma Migrate can manage it.
+
+### 9. One thing that surprised me or went wrong
+
+One thing that surprised me was that `migrate reset` did not automatically run my seed script in this Prisma 7.10.1 setup. I initially expected the reset process to restore both the database structure and its sample data. I learned to run `npx prisma db seed` explicitly after resetting and then verify the records.
+
+Another useful lesson came from introspection. `db pull` successfully read the existing tables and relationships, but Prisma warned about the unsupported CHECK constraints. This helped me understand that the database can contain rules that are not fully represented in the generated Prisma schema.
+
+### 10. Day 8 outcome
+
+Day 8 added a seed script that can be run again safely, verified the seeded record counts and relationships, introspected the `shop_practice` database, and documented the baselining steps needed for the Part 2 project.
+
+---
+
+**End of Day 8 notes**
